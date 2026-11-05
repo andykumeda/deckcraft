@@ -1,6 +1,6 @@
 # AI1 — shared assistant host integration
 
-Status: **Single-app consolidation packaging verified**, 2026-11-05. Previous Assistant Preview0.15.1 delivery remains historical; no public release.
+Status: **Normal assistant-enabled DeckCraft installed and verified on both Macs**, 2026-11-05. Previous Preview delivery remains historical; duplicate-app removal is tracked by the coordinator. No public release.
 
 | Work | State | Acceptance and evidence |
 |---|---|---|
@@ -182,7 +182,7 @@ committed locally; no upstream-write permission is inferred from installation au
 | Upstream baseline | Verified | Local official tag v0.15.1=9bac60ff53029039c82083ee574c22d74c1541f1 is an ancestor of dfa02f39; enforced by packaging. |
 | Local profile handling | Verified | Mini normal DeckCraft profile has prefs.json/ui.json; no Preview profile present. Shared AI storage already uses the same app ID. No profile files changed. |
 | Package tests | Verified | Standard/preview archive identity, update guard, profile/source/signature checks pass; six invalid metadata cases rejected without package output. A ../repo test failed before tightening validation and passes after. |
-| Two-Mac installation | Not started | Owned by the suite coordinator; do not delete/replace a running app or overwrite profiles. |
+| Two-Mac installation | Deployed | Coordinator installed the signed normal DeckCraft.app through the integrated launcher; both normal installed paths passed no-model panel/render/profile-preservation checks with helper0.1.7. |
 | Launcher update path | In progress | Owned by launcher workstream. Standard wrapper retains --disable-updates so ordinary self-updates cannot remove the assistant. |
 
 No native Rust/UI code changed; the supplied native binary's version/short source are verified
@@ -221,3 +221,33 @@ Copied receipts/PNGs: `/private/tmp/craft-single-app-evidence/deck-{mini,book}/`
 These checks qualify the exact candidate bytes; normal installed-path smoke, Preview removal
 and launcher delivery remain owned by the coordinator. No installation was performed here.
 Physical VoiceOver, IME and clipboard were not repeated.
+
+
+### Normal installed-path acceptance — 2026-11-05
+
+The coordinator installed the qualified standard candidate through ArtCraft Launcher's integrated
+update path at `/Applications/DeckCraft.app` on both Macs. Standard identity
+`ai.storyteller.deckcraft`, version0.15.1, native sourcedfa02f39, bridge1 and underlying official
+v0.15.1 metadata were independently checked before launch. Native SHA-256 remains
+`5bfdd37235d9da677b43895aa198703334281be9f2688fa184ffb85f2fde7f03`.
+
+Both installed paths loaded shared helper0.1.7 and the existing configured Codex account/Terra
+route. No inference request was sent. Disposable profile/AI/workspace fixtures opened the same
+synthetic baseline; Assistant status became ready and light/dark panel screenshots showed the
+new message-box outline. Slide raster output passed. No owner profile, shared AI configuration
+or app chat changed, and the installed app remained byte-identical throughout each smoke.
+Mini owned PID93017 and Book PID5247 exited normally0 and released their loopback listeners.
+
+Mini receipt: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-installed-panel-kha82zub/report.json`.
+Book receipt: `/var/folders/z6/7ct4dgns2236tw0d27zdb9s40000gn/T/deckcraft-installed-panel-3axnsa2t/report.json`.
+Copied receipts, light/dark PNGs and slide raster:
+`/private/tmp/craft-single-app-evidence/deck-installed-{mini,book}/` on Mini.
+All four panel PNGs were inspected. The host's dark-mode screenshot also made the synthetic
+slide title invisible on the white slide, while the light and independent slide raster retain
+it. No document bytes changed. This is an observed host display limitation outside the shared
+composer change, not a passing dark document-rendering claim or an attempted engine fix.
+
+The normal app's wrapper keeps ordinary self-updates disabled so an upstream-only package
+cannot remove the assistant; ArtCraft Launcher owns compatible replacement. Duplicate Preview
+removal, launcher configuration and final suite inventory remain coordinator-owned work.
+Physical VoiceOver/IME/clipboard were not repeated.

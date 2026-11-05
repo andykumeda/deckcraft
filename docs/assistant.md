@@ -1,10 +1,12 @@
 # Embedded desktop assistant
 
-Single-app transition (2026-11-05): standard-identity assistant packaging is verified using
-`packaging/macos/assistant-preview.sh --standard`. It uses normal DeckCraft preferences and the
-existing shared assistant store, with signed underlying release metadata. The ordinary upstream
-self-updater is disabled; compatible updates are owned by the launcher workstream. Packaging and both-Mac candidate model qualification are recorded in the ledger;
-installation/consolidation has not been claimed by this repository task. See [the packaging guide](../packaging/macos/assistant-preview.md).
+Normal-app rollout (2026-11-05): `/Applications/DeckCraft.app` now contains the assistant on
+both Macs, version0.15.1/source dfa02f39. It uses normal DeckCraft preferences and the existing
+shared assistant store. Both installed paths passed no-model panel/status/render checks with
+helper0.1.7; light/dark message-box outlines were inspected. Compatible replacements are owned
+by ArtCraft Launcher, while the ordinary upstream self-updater is disabled. Duplicate Preview
+removal and final suite inventory are coordinated separately. See the
+[integration ledger](assistant-implementation.md#normal-installed-path-acceptance--2026-11-05).
 
 
 Both-Mac installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`,
