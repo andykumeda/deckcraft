@@ -1,6 +1,6 @@
 # AI1 — shared assistant host integration
 
-Status: **0.15.1 deployed and qualified on both Macs**, 2026-11-04. Private Assistant Preview; standard apps are separate. No public release.
+Status: **Single-app consolidation packaging verified**, 2026-11-05. Previous Assistant Preview0.15.1 delivery remains historical; no public release.
 
 | Work | State | Acceptance and evidence |
 |---|---|---|
@@ -172,3 +172,31 @@ The earlier offline deferral is superseded by the owner's explicit renewed both-
 Native VoiceOver/IME/clipboard and public distribution remain outside the performed checks;
 native external-tool effects remain outside DeckCraft Undo. Source and delivery docs are
 committed locally; no upstream-write permission is inferred from installation authorization.
+
+
+## Single normal app packaging — 2026-11-05
+
+| Work | State | Evidence / limits |
+|---|---|---|
+| Standard packaging | Verified | `--standard` reuses the existing native0.15.1/source dfa02f39 with standard name/ID/native-file ownership, no Preview profile override, explicit signed repository/bridge and underlying tag/commit metadata. |
+| Upstream baseline | Verified | Local official tag v0.15.1=9bac60ff53029039c82083ee574c22d74c1541f1 is an ancestor of dfa02f39; enforced by packaging. |
+| Local profile handling | Verified | Mini normal DeckCraft profile has prefs.json/ui.json; no Preview profile present. Shared AI storage already uses the same app ID. No profile files changed. |
+| Package tests | Verified | Standard/preview archive identity, update guard, profile/source/signature checks pass; six invalid metadata cases rejected without package output. A ../repo test failed before tightening validation and passes after. |
+| Two-Mac installation | Not started | Owned by the suite coordinator; do not delete/replace a running app or overwrite profiles. |
+| Launcher update path | In progress | Owned by launcher workstream. Standard wrapper retains --disable-updates so ordinary self-updates cannot remove the assistant. |
+
+No native Rust/UI code changed; the supplied native binary's version/short source are verified
+before packaging. Local signing uses exact certificate D7B1B5524FFEB37AB01D3960017BDF6743E3EDFD,
+without notarization. Source repository metadata is the explicitly selected existing
+storytold/deckcraft remote; no write permission or assistant release feed is implied.
+
+Final package artifacts: `dist/assistant-standard/dfa02f39-underlying/`.
+ZIP SHA-256 `22861f4f88ed574a07e0d3854e99ba69c7050e069529e2262312939a6f07f360`;
+DMG SHA-256 `b0fd27a531c9177d5d9231bd9f8854284e3494fe6b3f70d50943de10e3cd8dfe`;
+signed native SHA-256 `5bfdd37235d9da677b43895aa198703334281be9f2688fa184ffb85f2fde7f03`.
+Packager ZIP extraction and DMG mount/copy signatures passed. Both archive-mode verification
+scripts pass, as do `bash -n` and `git diff --check`. Full `cargo xtask ci` passed all eight
+steps with pinned fonts (including all23 WASM crates; existing WASM warnings remain), log
+`/private/tmp/deckcraft-standard-ci-20261105.log`. No new native/UI source or dependency change.
+Neither this package test nor historical Preview inference substitutes for the coordinator's
+normal-app installed-path acceptance on each Mac. VoiceOver/IME/clipboard not repeated.

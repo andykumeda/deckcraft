@@ -1,4 +1,45 @@
-# Assistant preview packaging
+# Assistant app packaging
+
+Updated 2026-11-05. The requested single-app rollout uses `--standard`; the historical preview
+mode remains available for reproducible rollback packaging, not as the intended installed app.
+
+## Normal app with Assistant
+
+```sh
+CRAFT_FONTS_DIR=/path/to/reviewed/craft-fonts MACOS_SIGN_IDENTITY=EXACT_CERTIFICATE_SHA1 \
+CRAFT_UPDATE_REPOSITORY=owner/repository CRAFT_ASSISTANT_BRIDGE_PROTOCOL=1 \
+CRAFT_UPSTREAM_TAG=vVERSION CRAFT_UPSTREAM_SHA=FULL_UPSTREAM_COMMIT \
+packaging/macos/assistant-preview.sh --standard --binary target/release/deckcraft \
+  --version VERSION --build-sha FULL_CUSTOM_COMMIT --arch aarch64 --output-dir dist/assistant-standard
+```
+
+This packages `DeckCraft.app` with normal identity `ai.storyteller.deckcraft`, normal document
+preferences and native-file ownership. It retains the Finder PATH setup, without a Preview
+profile override. Existing shared AI settings and chats use the same store. Profiles and
+credentials are not copied. Preserve any old Preview profile for recovery rather than merging
+preferences over the normal profile.
+
+The signed metadata includes the configured repository/protocol and exact underlying official
+tag/commit. The packager verifies that the tag resolves to that commit and is an ancestor of
+the custom source stamped into the supplied native binary. It rejects missing/invalid metadata.
+The ordinary upstream self-updater remains disabled for this launcher-managed build: an
+unmodified official package would remove the custom assistant. ArtCraft Launcher must select
+and validate an assistant-enabled replacement; packaging alone does not implement that flow.
+
+The existing version, architecture, font notices, exact signing, ZIP extraction and DMG
+mount/copy checks apply to both modes. Verify a resulting archive with:
+
+```sh
+CRAFT_FONTS_DIR=/path/to/reviewed/craft-fonts \
+  packaging/macos/test-assistant-package.sh path/to/archive.zip standard
+```
+
+The check validates actual archive metadata, normal profile behavior, updater opt-out, source
+and signature, plus rejection of six malformed/missing metadata inputs. Use `preview` for a
+historical archive. No installation or public release is performed by either script.
+
+## Historical preview packaging
+
 
 The preview reuses the shared in-window Craft assistant. It is installed separately at
 `/Applications/DeckCraft Assistant Preview.app` with bundle identity
