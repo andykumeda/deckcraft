@@ -1,6 +1,6 @@
 # AI1 — shared assistant host integration
 
-Status: **Deployed on Mini**, 2026-11-04. Private Assistant Preview; MacBook installation deferred by the owner while offline. No public release.
+Status: **0.15.1 deployed and qualified on both Macs**, 2026-11-04. Private Assistant Preview; standard apps are separate. No public release.
 
 | Work | State | Acceptance and evidence |
 |---|---|---|
@@ -10,9 +10,9 @@ Status: **Deployed on Mini**, 2026-11-04. Private Assistant Preview; MacBook ins
 | Full MCP parity and document safety | Verified | All 25 descriptors/results, live create/open/edit/Undo/save/reopen/render; retain prior dirty graph and Undo; refuse unacknowledged dirty close/revert and stale turn context. |
 | Preview controls | Verified | Absolute profile override, standard-updater opt-out and conditional source stamp. |
 | Verification | Verified | Full normal-profile CI passed all eight gates before the final shared pin; all 23 WASM crates pass. Safety tests fail against the original dispatchers and pass with guards restored. Final pinned-source scoped tests, strict all-target Clippy, assets, layers, WASM and fmt are recorded below. |
-| Model acceptance | Verified | Actual configured Codex account / gpt-6.1-terra edited visible title in 16.201s using signed helper0.1.6. Undo/Redo/save/reopen/render pass; original dirty graph and Undo unchanged. |
-| Install / package | Deployed | Mini `/Applications/DeckCraft Assistant Preview.app`, source `a3cf375e`; signed ZIP/DMG and native model acceptance verified below. Standard app unchanged. |
-| MacBook preview | Not started | Explicitly deferred by owner: MacBook offline. No further remote retries or Deck installation. |
+| Model acceptance | Verified | Latest merged-source Terra19.131s; installed Mini16.95s and MacBook15.06s, helper0.1.6. Exact edit/Undo/Redo/save/reopen/render and source prior-dirty-graph preservation pass. |
+| Install / package | Deployed | Both Macs `/Applications/DeckCraft Assistant Preview.app`, version0.15.1/source `dfa02f39`; identical signed bytes and independent installed acceptance. Previous Mini preview retained; standard/config/helper unchanged. |
+| MacBook preview | Deployed | First preview install; candidate15.59s and installed15.06s native acceptance passed with normal Codex account. |
 | Public release | Not started | No upstream-main push or public release. |
 
 ## Architecture
@@ -30,7 +30,7 @@ write into user-changed work.
 
 ## Remaining qualification
 
-Native VoiceOver, native IME/clipboard and other-Mac acceptance remain unperformed unless separately recorded by delivery. The direct headless close/revert APIs retain upstream behavior;
+Native VoiceOver and native IME/clipboard remain unperformed. Both-Mac model/edit acceptance is recorded below. The direct headless close/revert APIs retain upstream behavior;
 this change does not close the entire underlying stability gap.
 
 Shared host libraries are pinned to `1ebb61ac04923c0cd79e11514eddebd38a99793c` (helper 0.1.6, protocol 1), including the Deck-compatible font policy. The installed 0.1.4 helper was not rendered by this integration.
@@ -88,7 +88,7 @@ MacBook Deck acceptance remain pending. Native external-tool changes are outside
 
 ## Latest official base reconciliation — 2026-11-04
 
-Status: **In progress**. The owner reauthorized MacBook delivery and requested latest standard
+Status: **Deployed on both Macs**. The owner reauthorized MacBook delivery and requested latest standard
 and private previews on both Macs. Official `v0.15.1` (`9bac60ff53029039c82083ee574c22d74c1541f1`)
 is merged into the existing private branch; assistant helper minimum0.1.6, all25 tools, dirty
 and stale-target guards, isolated profile, disabled standard updater and source-stamped
@@ -99,9 +99,9 @@ preview installer. No upstream/fork publication is authorized; commits remain lo
 | --- | --- | --- |
 | Pre-edit baseline | Verified | `/private/tmp/deckcraft-latest-baseline-ci.log`: all8 gates passed with clean pinned font input37827. Local plan/STATUS and execution-plan files were absent. |
 | Official base merge | Verified | Version0.15.1, upstream PPTX media-controls roundtrip and inactive-control-show fixes; preserve existing custom assistant files. Conflicts preserve the custom progress header and new upstream roundtrip test. |
-| Final source / package | In progress | Full final CI all8 gates passed; native Terra source acceptance19.131s passed. Signed source-stamped artifacts are next. |
-| Mini preview replacement | Not started | Preserve prior a3cf375e rollback, profiles/helper, and standard app; actual installed model/edit/Undo/save/reopen/render. |
-| MacBook first preview install | Not started | Separate preview only; same signed artifact, actual installed acceptance. |
+| Final source / package | Verified | Full final CI all8 gates, native Terra source19.131s, stamped release and signed ZIP/DMG extraction/mount/copy verification passed. |
+| Mini preview replacement | Deployed | Source dfa02f39; candidate18.54s and installed16.95s native Terra edit/Undo/Redo/save/reopen/render passed. Prior a3cf375e retained, standard/config/helper unchanged. |
+| MacBook first preview install | Deployed | Same signed bytes/source; candidate15.59s and installed15.06s native Terra exact edit/Undo/Redo/save/reopen/render passed. No previous preview existed. |
 
 Read-only MacBook preflight confirmed AKs-MBPro.local, writable Applications, no existing
 DeckCraft Assistant Preview and18GiB free. Package/test data must remain bounded; no unrelated
@@ -113,3 +113,62 @@ passed with configured `gpt-6.1-terra`, signed helper0.1.6, exact visible title 
 save/reopen/render and unchanged prior dirty graph Arc/Undo. Receipt and inspected private
 PNG artifacts: `/private/tmp/deckcraft-latest-delivery/source-qa/artifacts/` (19.131s).
 No app install is claimed at this source checkpoint; the earlier Mini0.15.0 remains installed.
+
+
+## Latest 0.15.1 package and both-Mac delivery
+
+Delivered source `dfa02f392524c9b23c1d8cc04616efdb24d7adbf` merges the official0.15.1 tag
+while preserving the private assistant integration. The source commit is local: upstream
+access is READ only; no fork, upstream push or public release was created. Fonts remain the
+clean required input `37827adc41fd165f9a9234ac40f94dbad353aa69`.
+
+| Bytes / artifact | SHA-256 |
+| --- | --- |
+| `dist/assistant-preview/dfa02f39/deckcraft-assistant-preview-0.15.1-dfa02f39-macos-aarch64.dmg` | `9098ddd5a7e995ecb0aa21a817a8a79d982c952173fb0cb4bcf1ecd93aba0c47` |
+| Matching ZIP | `3afb6ef5261c893cf64e4d5108e98f196285d29838a53ea086240b349f25a480` |
+| Installed native executable, both Macs | `7046140977f312199b60784fa1372606d11656b97dc85c2b6df31df0c056889c` |
+
+The15m07s source-stamped optimized build passed; package ZIP extraction, DMG mounting and
+copied-bundle verification passed. Each destination independently checked checksum, full
+Info.plist source stamp, CLI version, architecture and the exact local signing certificate
+`D7B1B5524FFEB37AB01D3960017BDF6743E3EDFD` / identifier
+`ai.storyteller.deckcraft.assistant-preview`. This package is not notarized. An initial
+prepare invocation retained a placeholder expected checksum and was refused before mounting
+or copying; the corrected invocation used the emitted sidecar checksum. No product change
+or installation resulted from that failed preflight.
+
+| Device | State | Candidate native / installed native | Install and preservation |
+| --- | --- | --- | --- |
+| AKsMini | Deployed |18.54s /16.95s | Prior0.15.0/a3cf375e preview moved intact to rollback; standard app, shared configuration and helper active pointer unchanged. |
+| AKs-MBPro.local | Deployed |15.59s /15.06s | First preview install; same bytes; standard app, shared configuration and helper active pointer unchanged. |
+
+All four native runs used isolated app/AI profiles and a synthetic deck, the device's normal
+Codex profile/account, configured `gpt-6.1-terra` and helper0.1.6. Exact title equality,
+Undo/Redo, unchanged saved file until explicit Save, save/reopen and slide rendering passed.
+The test-owned processes exited with code0 and released their OS-assigned loopback sockets;
+no existing instance was signalled or unsaved work discarded. Both installed captures were
+retrieved/inspected and show the exact visible change and normal chat without tool rows.
+Default preview profiles/history were not migrated or copied. The launcher retains its separate
+profile, disabled standard updater and Alternate native-file handler. Temporary candidate app
+copies were removed after final installed signature checks; QA receipts and images remain.
+
+Mini rollback: `/Users/andy/Library/Craft/app-update-backups/2026-11-04/deckcraft-assistant-preview/previous-yt4b3xfs/DeckCraft Assistant Preview.app`
+(sourcea3cf375e, native SHA `939597418e5cbcc6f3e70082c19ce333e3c27b818c79f45e945e7635b843a74b`).
+The standard DeckCraft executable SHA remained
+`eae8aab1b3a5a56a8a877159a13e85a5f4d088f2ef5154b3e2986001beedc55e` on both Macs during this
+preview delivery. Standard0.15.1 updates were separately owned by the coordinator.
+
+Receipts:
+
+- Final full CI, all8 gates including23 WASM crates: `/private/tmp/deckcraft-latest-delivery-final-ci.log`.
+- Release/package: `/private/tmp/deckcraft-latest-release.log`, `/private/tmp/deckcraft-latest-package.log`.
+- Mini install: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-latest-install-qx0pp30b/install-receipt.json`.
+- Mini installed native: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-preview-native-3qdbh14k/report.json`.
+- MacBook install: `/var/folders/z6/7ct4dgns2236tw0d27zdb9s40000gn/T/deckcraft-latest-install-ihmdbbi0/install-receipt.json`.
+- MacBook installed native: `/var/folders/z6/7ct4dgns2236tw0d27zdb9s40000gn/T/deckcraft-preview-native-xmc_vzw6/report.json`.
+- Copied MacBook reports/private PNGs: `/private/tmp/deckcraft-latest-delivery/book-installed/` on the Mini; scripts/logs remain under `/private/tmp/deckcraft-latest-delivery-dfa02f39/` on the MacBook.
+
+The earlier offline deferral is superseded by the owner's explicit renewed both-Mac request.
+Native VoiceOver/IME/clipboard and public distribution remain outside the performed checks;
+native external-tool effects remain outside DeckCraft Undo. Source and delivery docs are
+committed locally; no upstream-write permission is inferred from installation authorization.

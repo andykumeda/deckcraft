@@ -2,7 +2,7 @@
 
 **Stage: alpha** · next: beta, ~20 points and ~120–210 h away
 
-> **Last reviewed:** 2026-11-04 · **Last updated:** 2026-11-04 · **Change:** trivial (private assistant preview rebased onto official0.15.1; both-Mac qualification in progress; readiness unchanged; previously: Ogg Opus recovery includes trailing packets without granules in its reported duration; parity scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
+> **Last reviewed:** 2026-11-04 · **Last updated:** 2026-11-04 · **Change:** trivial (private0.15.1 assistant preview qualified on both Macs; readiness unchanged; previously: Ogg Opus recovery includes trailing packets without granules in its reported duration; parity scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 
 > **Last reviewed:** 2026-11-02 · **Last updated:** 2026-11-03 · **Change:** trivial (community PR wave 10: PPTX and native saves keep table cell centred anchoring, text overflow, compatible line spacing, normalised character height, Thai distributed alignment, RTL table direction, alternate run language and reflection transforms; imported effects placed by parent time-node delays; Reuse Slides fits the destination size and brings custom table styles; deleted slides leave custom shows; merged shapes drop their animations; Compress Pictures measures grouped pictures at displayed size; parity scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 > **Last reviewed:** 2026-11-02 · **Last updated:** 2026-11-02 · **Change:** trivial (File › About replaces Account; product links, credits and appearance retained; parity scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
@@ -150,7 +150,7 @@ app's JSON control channel (`deckcraft --control PORT`).
 
 ## Progress log
 
-- 2026-11-04 (AI1, custom host): integrate the embedded shared assistant and existing MCP surface; source verification/delivery status is tracked in [the integration ledger](docs/assistant-implementation.md). Mini Assistant Preview `a3cf375e` is qualified/installed with native model editing and Undo/save/reopen; standard app unchanged. MacBook deferred while offline. No readiness re-estimate or public release.
+- 2026-11-04 (AI1, custom host): integrate the embedded shared assistant and existing MCP surface; source verification/delivery status is tracked in [the integration ledger](docs/assistant-implementation.md). Latest Assistant Preview0.15.1 `dfa02f39` is qualified/installed on both Macs with native model editing and Undo/Redo/save/reopen; previous Mini preview retained and standard apps remain separately owned. No readiness re-estimate or public release.
 
 
 | Date | What landed |

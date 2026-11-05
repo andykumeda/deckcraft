@@ -1,11 +1,10 @@
 # Embedded desktop assistant
 
-Mini installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`, source
-`a3cf375e`, separate from the standard app. MacBook preview installation is deferred while offline.
-
-Latest official base0.15.1 has passed full source CI and live model acceptance; signed Preview
-packaging and both-Mac installation are in progress. The historical offline deferral above is
-superseded by the owner's renewed both-Mac authorization.
+Both-Mac installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`,
+version **0.15.1**, delivered source `dfa02f39`, separate from standard DeckCraft. Full CI,
+signed package checks and actual configured Terra edit/Undo/save/reopen/render passed
+independently on the Mini and MacBook. The previous Mini preview is retained for rollback.
+Exact evidence and remaining manual checks are in [the integration ledger](assistant-implementation.md#latest-0151-package-and-both-mac-delivery).
 
 The custom desktop host provides **View → Assistant**, a sparkle control at the far right of the
 ribbon. It opens the shared assistant inside DeckCraft. The helper's gear opens its existing

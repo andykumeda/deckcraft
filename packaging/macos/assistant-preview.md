@@ -27,11 +27,9 @@ never bundled into the preview. Normal Codex capabilities follow the destination
 profile and approval policy. App document tool edits use normal Undo; native external tool
 changes are governed by Codex and are outside DeckCraft Undo.
 
-Status: **Deployed on Mini**, 2026-11-04, packaged source `a3cf375e`. Full final CI, signed
-ZIP/DMG extraction/mount/copy checks, installed signature and native Terra edit/Undo/save/reopen
-passed. Standard DeckCraft is unchanged. MacBook installation is deferred while offline.
-Exact checksums, receipts and remaining manual checks are in [the delivery ledger](../../docs/assistant-implementation.md#mini-preview-delivery--2026-11-04).
-
-Latest0.15.1 reconciliation: full source CI and native Terra acceptance passed; new versioned
-artifacts and both-Mac delivery are in progress in the integration ledger. Retain the existing
-Mini preview as rollback and use the same signed bytes on the MacBook.
+Status: **0.15.1 deployed on both Macs**, 2026-11-04, delivered source `dfa02f39`.
+Full CI, signed ZIP/DMG extraction/mount/copy checks and independent installed native Terra
+edit/Undo/Redo/save/reopen/render passed. Standard apps/configuration/helper remain unchanged
+by this preview install. The previous Mini0.15.0 preview is retained for rollback; MacBook
+received its first preview. Exact checksums, receipts and remaining manual checks are in
+[the delivery ledger](../../docs/assistant-implementation.md#latest-0151-package-and-both-mac-delivery).
