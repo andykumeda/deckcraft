@@ -1,5 +1,8 @@
 # Embedded desktop assistant
 
+Mini installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`, source
+`a3cf375e`, separate from the standard app. MacBook preview installation is deferred while offline.
+
 The custom desktop host provides **View → Assistant**, a sparkle control at the far right of the
 ribbon. It opens the shared assistant inside DeckCraft. The helper's gear opens its existing
 provider, model and connection settings; the host adds no second provider interface. Browser

@@ -27,6 +27,7 @@ never bundled into the preview. Normal Codex capabilities follow the destination
 profile and approval policy. App document tool edits use normal Undo; native external tool
 changes are governed by Codex and are outside DeckCraft Undo.
 
-Status: packaging source verified by shell syntax and a source-stamp mismatch rejection check.
-Core integration `7c680aa2` passed full CI, final pinned-source gates and a live model edit.
-Stamped native packaging, installation and destination checks remain pending.
+Status: **Deployed on Mini**, 2026-11-04, packaged source `a3cf375e`. Full final CI, signed
+ZIP/DMG extraction/mount/copy checks, installed signature and native Terra edit/Undo/save/reopen
+passed. Standard DeckCraft is unchanged. MacBook installation is deferred while offline.
+Exact checksums, receipts and remaining manual checks are in [the delivery ledger](../../docs/assistant-implementation.md#mini-preview-delivery--2026-11-04).

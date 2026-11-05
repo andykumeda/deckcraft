@@ -1,6 +1,6 @@
 # AI1 — shared assistant host integration
 
-Status: **Verified**, 2026-11-04. Source integration and isolated live-provider acceptance; installation and public releases are separate delivery steps.
+Status: **Deployed on Mini**, 2026-11-04. Private Assistant Preview; MacBook installation deferred by the owner while offline. No public release.
 
 | Work | State | Acceptance and evidence |
 |---|---|---|
@@ -11,7 +11,8 @@ Status: **Verified**, 2026-11-04. Source integration and isolated live-provider 
 | Preview controls | Verified | Absolute profile override, standard-updater opt-out and conditional source stamp. |
 | Verification | Verified | Full normal-profile CI passed all eight gates before the final shared pin; all 23 WASM crates pass. Safety tests fail against the original dispatchers and pass with guards restored. Final pinned-source scoped tests, strict all-target Clippy, assets, layers, WASM and fmt are recorded below. |
 | Model acceptance | Verified | Actual configured Codex account / gpt-6.1-terra edited visible title in 16.201s using signed helper0.1.6. Undo/Redo/save/reopen/render pass; original dirty graph and Undo unchanged. |
-| Install / package | Not started | Owned by delivery coordination; no installed Deck preview is claimed by these source checks. |
+| Install / package | Deployed | Mini `/Applications/DeckCraft Assistant Preview.app`, source `a3cf375e`; signed ZIP/DMG and native model acceptance verified below. Standard app unchanged. |
+| MacBook preview | Not started | Explicitly deferred by owner: MacBook offline. No further remote retries or Deck installation. |
 | Public release | Not started | No upstream-main push or public release. |
 
 ## Architecture
@@ -45,3 +46,41 @@ Normal-profile full `cargo xtask ci` passed all eight gates on the integration b
 - Private QA artifacts: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-live-acceptance-az7eeg0f/artifacts`: before/after/undo/reopened screenshots, native synthetic deck, slide raster, JSON receipt, and `panel-{600,1440}-{light,dark}.png`. Parent visually reviewed the live edit/Undo/reopen images; source owner inspected narrow dark and wide light captures. The existing narrow ribbon can wrap other command labels; Assistant remains pinned and keyboard operable in both themes and widths.
 
 Screenshots remain private local QA outputs, not published assets. No new asset is added. No CI workflow or engine layer is changed. The helper is required at version0.1.6+; older signed helpers are rejected before spawn and old debug frames before ingestion.
+
+## Mini preview delivery — 2026-11-04
+
+Core source `7c680aa2a6071540dc02241535daf029446c9414`; packaged source
+`a3cf375e275e60bdf4429e8a75c1cc4bdbc096e7`. Final committed-source `cargo xtask ci` passed
+all eight gates, including all 23 WASM crates (`/private/tmp/deckcraft-assistant-delivery-ci.log`).
+Required font input: clean `craft-fonts` checkout `37827adc41fd165f9a9234ac40f94dbad353aa69`.
+Font licences and attribution accompany the package. No fonts were copied into this repository.
+
+Versioned artifacts are under `dist/assistant-preview/a3cf375e/`:
+
+| Delivered bytes | SHA-256 |
+| --- | --- |
+| DMG | `d4a41d9fadfc2b26367e2f6b55cf9466a4c28648070bb5a2b82d6994632538e1` |
+| ZIP | `324809337255e4ca2bed0678397b87bfb54c21c380a0067beceeaa5628f3b0f1` |
+| Installed native executable | `939597418e5cbcc6f3e70082c19ce333e3c27b818c79f45e945e7635b843a74b` |
+
+Local certificate fingerprint `D7B1B5524FFEB37AB01D3960017BDF6743E3EDFD` and signing identifier
+`ai.storyteller.deckcraft.assistant-preview` verified. Not notarized. ZIP extraction, mounted
+DMG, copied DMG app and installed bundle signatures passed. Native-file registration is Alternate.
+The launcher sets a separate profile and disables standard updates. No earlier preview existed;
+standard DeckCraft executable SHA-256 remains
+`79a1b1c7883b20b3a7df75792983eed1f383fb7eafad0d44faec819275c63873`.
+
+Actual installed native preview + normal Codex profile + helper0.1.6 / `gpt-6.1-terra` passed
+in 19.06 s: exact visible title including its final period, unchanged file until explicit Save,
+Undo/Redo, save/reopen and render. Screenshot inspected; no tool rows. The first native fixture
+used an unquoted replacement sentence and the model omitted its final period, failing the exact
+text assertion; quoting the expected string and its punctuation removed that test ambiguity.
+No app source change or weaker assertion was used. Both owned test windows quit normally and
+released their OS-assigned loopback listeners. Other documents/profiles were untouched.
+
+Receipts: `/private/tmp/deckcraft-preview-install-mini.log`,
+`/private/tmp/deckcraft-preview-native-mini-final.log`,
+`/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-preview-native-07802fa_/report.json`.
+All source/docs are committed locally. Existing upstream remote grants READ only; no new fork,
+new remote, upstream push or public release was created. Native VoiceOver/IME/clipboard and
+MacBook Deck acceptance remain pending. Native external-tool changes are outside DeckCraft Undo.
