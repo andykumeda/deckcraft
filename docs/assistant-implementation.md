@@ -251,3 +251,26 @@ The normal app's wrapper keeps ordinary self-updates disabled so an upstream-onl
 cannot remove the assistant; ArtCraft Launcher owns compatible replacement. Duplicate Preview
 removal, launcher configuration and final suite inventory remain coordinator-owned work.
 Physical VoiceOver/IME/clipboard were not repeated.
+
+
+#### Dark title visibility isolation — 2026-11-05
+
+One additional narrow no-model A/B on the Mini isolated the observed display behavior from the
+new helper. The same installed normal native sourcedfa02f39 first opened the synthetic baseline
+with Assistant closed. Owned-process-tree snapshots confirmed there was no `craft-assistant`
+descendant before either closed-panel screenshot. The light screenshot shows the title; after
+switching to dark the title is invisible even though no helper has started. Synchronous document
+readback retains the exact title and the synthetic file hash is unchanged.
+
+Later in the same owned process, opening helper0.1.7 and rerendering after the pane resized
+restored visible title text in dark mode. This demonstrates redraw-dependent host behavior;
+it is not evidence of a permanent dark text-color choice or a diagnosed root cause. It can occur
+without any helper process, so the new composer outline is not required to trigger it. No app
+or helper source fix was attempted outside the requested scope.
+
+Receipt: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-dark-ab-e2yn0s5f/report.json`.
+Copied evidence: `/private/tmp/craft-single-app-evidence/deck-dark-ab-mini/`, including
+`no-helper-light.png`, `no-helper-dark.png` and `panel-dark.png`; all three were inspected.
+Owned PID242 exited normally0, its listener released, and normal installed app/profile/shared
+configuration/chat hashes remained unchanged. No model request was sent. No legacy helper
+activation or extra installation was needed for this isolation check.
