@@ -4,13 +4,15 @@ Normal-app rollout (2026-11-05): `/Applications/DeckCraft.app` now contains the 
 both Macs, version0.15.1/source dfa02f39. It uses normal DeckCraft preferences and the existing
 shared assistant store. Both installed paths passed no-model panel/status/render checks with
 helper0.1.7; light/dark message-box outlines were inspected. Compatible replacements are owned
-by ArtCraft Launcher, while the ordinary upstream self-updater is disabled. Duplicate Preview
-removal and final suite inventory are coordinated separately. See the
+by ArtCraft Launcher, while the ordinary upstream self-updater is disabled. The active DeckCraft Assistant Preview copies have been removed on both Macs after verified
+rollback ZIPs were retained; the Mini legacy DeckCraft with MCP app shortcut was retired after
+its known configuration references were checked. Existing CLI scripts and MCP registrations
+were preserved. The overall suite rollout remains separately tracked; this is DeckCraft status. See the
 [integration ledger](assistant-implementation.md#normal-installed-path-acceptance--2026-11-05).
 
 
-Both-Mac installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`,
-version **0.15.1**, delivered source `dfa02f39`, separate from standard DeckCraft. Full CI,
+Historical Preview delivery (2026-11-04, superseded): `/Applications/DeckCraft Assistant Preview.app`,
+version **0.15.1**, delivered source `dfa02f39`, was then separate from standard DeckCraft. Full CI,
 signed package checks and actual configured Terra edit/Undo/save/reopen/render passed
 independently on the Mini and MacBook. The previous Mini preview is retained for rollback.
 Exact evidence and remaining manual checks are in [the integration ledger](assistant-implementation.md#latest-0151-package-and-both-mac-delivery).

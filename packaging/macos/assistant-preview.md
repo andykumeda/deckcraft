@@ -41,7 +41,7 @@ historical archive. No installation or public release is performed by either scr
 ## Historical preview packaging
 
 
-The preview reuses the shared in-window Craft assistant. It is installed separately at
+Earlier previews reused the shared in-window Craft assistant and were installed separately at
 `/Applications/DeckCraft Assistant Preview.app` with bundle identity
 `ai.storyteller.deckcraft.assistant-preview`. Its launcher sets a separate profile under
 `~/Library/Application Support/DeckCraft Assistant Preview` and passes `--disable-updates`.
@@ -68,7 +68,9 @@ never bundled into the preview. Normal Codex capabilities follow the destination
 profile and approval policy. App document tool edits use normal Undo; native external tool
 changes are governed by Codex and are outside DeckCraft Undo.
 
-Status: **0.15.1 deployed on both Macs**, 2026-11-04, delivered source `dfa02f39`.
+Historical status: **0.15.1 Preview was deployed on both Macs** on2026-11-04, source `dfa02f39`.
+Active Preview copies were removed on2026-11-05 after verified rollback ZIPs; the normal
+assistant-enabled DeckCraft.app is now the installed entry point on both Macs.
 Full CI, signed ZIP/DMG extraction/mount/copy checks and independent installed native Terra
 edit/Undo/Redo/save/reopen/render passed. Standard apps/configuration/helper remain unchanged
 by this preview install. The previous Mini0.15.0 preview is retained for rollback; MacBook

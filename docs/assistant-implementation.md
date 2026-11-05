@@ -1,6 +1,9 @@
 # AI1 — shared assistant host integration
 
-Status: **Normal assistant-enabled DeckCraft installed and verified on both Macs**, 2026-11-05. Previous Preview delivery remains historical; duplicate-app removal is tracked by the coordinator. No public release.
+Status: **Normal assistant-enabled DeckCraft installed and verified on both Macs**, 2026-11-05. Active Preview copies are removed on both Macs with verified rollback ZIPs retained; the Mini legacy MCP app shortcut is retired. Previous Preview delivery remains historical. No public release.
+
+The initial workstream table below is historical; current normal-app installation and duplicate
+retirement are recorded at the end of this ledger.
 
 | Work | State | Acceptance and evidence |
 |---|---|---|
@@ -218,8 +221,9 @@ inspected; exact text is `Native standard assistant verified.` including its fin
 Mini receipt: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-standard-native-udi0y0q8/report.json`.
 Book receipt: `/var/folders/z6/7ct4dgns2236tw0d27zdb9s40000gn/T/deckcraft-standard-native-6t4wdgxn/report.json`.
 Copied receipts/PNGs: `/private/tmp/craft-single-app-evidence/deck-{mini,book}/` on Mini.
-These checks qualify the exact candidate bytes; normal installed-path smoke, Preview removal
-and launcher delivery remain owned by the coordinator. No installation was performed here.
+At this candidate checkpoint, normal installed-path smoke, Preview removal and launcher
+delivery were still pending. The later installed-path and retirement records below supersede
+that historical delivery state. No installation was performed here.
 Physical VoiceOver, IME and clipboard were not repeated.
 
 
@@ -248,8 +252,9 @@ it. No document bytes changed. This is an observed host display limitation outsi
 composer change, not a passing dark document-rendering claim or an attempted engine fix.
 
 The normal app's wrapper keeps ordinary self-updates disabled so an upstream-only package
-cannot remove the assistant; ArtCraft Launcher owns compatible replacement. Duplicate Preview
-removal, launcher configuration and final suite inventory remain coordinator-owned work.
+cannot remove the assistant; ArtCraft Launcher owns compatible replacement. Active Deck Preview removal is complete as recorded below. Launcher configuration and overall
+suite inventory remain coordinated centrally; the Deck evidence does not claim the entire
+cross-app task is complete.
 Physical VoiceOver/IME/clipboard were not repeated.
 
 
@@ -274,3 +279,21 @@ Copied evidence: `/private/tmp/craft-single-app-evidence/deck-dark-ab-mini/`, in
 Owned PID242 exited normally0, its listener released, and normal installed app/profile/shared
 configuration/chat hashes remained unchanged. No model request was sent. No legacy helper
 activation or extra installation was needed for this isolation check.
+
+
+### Preview and legacy shortcut retirement — 2026-11-05
+
+The coordinator verified rollback ZIPs before removing the active
+`/Applications/DeckCraft Assistant Preview.app` on both Macs. Read-only checks independently
+confirmed both active Preview paths are absent and the normal `/Applications/DeckCraft.app`
+remains the qualified assistant-enabled installation. Rollback archives are recovery artifacts,
+not additional active application installations.
+
+The Mini's `~/Applications/DeckCraft with MCP.app` legacy shortcut was retired only after known
+MCP configuration references were checked; its absence was independently confirmed. Existing
+CLI scripts, absolute MCP registrations, credentials, profiles and conversations were preserved.
+No source/UI/model changes or additional app installations were made by this documentation
+closeout. Candidate model acceptance, final installed no-model rendering and the helper-absent
+dark redraw A/B remain the evidence above; the redraw root cause is still unknown and no fix is
+claimed. The overall suite task, including normal PDFCraft rollout, is tracked separately and
+is not declared complete by this DeckCraft record.

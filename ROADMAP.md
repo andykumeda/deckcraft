@@ -150,7 +150,7 @@ app's JSON control channel (`deckcraft --control PORT`).
 
 ## Progress log
 
-- 2026-11-05 (AI1, installed normal app): both Macs now launch the signed normal DeckCraft.app with the assistant; configured model candidate acceptance and installed helper0.1.7 no-model panel/render checks passed. Final duplicate removal is coordinator-owned. Dark host slide-text visibility remains an observed display limitation; no engine/parity claim changed.
+- 2026-11-05 (AI1, installed normal app): both Macs now launch the signed normal DeckCraft.app with the assistant; configured model candidate acceptance and installed helper0.1.7 no-model panel/render checks passed. Active Deck Assistant Preview copies are removed on both Macs with verified rollback ZIPs; the Mini legacy MCP app shortcut is retired and existing CLI/MCP registrations remain unchanged. Dark host slide-text visibility remains an observed display limitation; no engine/parity claim changed.
 
 - 2026-11-05 (AI1, packaging): prepare a single normal DeckCraft.app with the assistant, signed underlying release metadata and launcher-owned updates; package/source verification and remaining installation state are recorded in [the assistant ledger](docs/assistant-implementation.md#single-normal-app-packaging--2026-11-05). No engine/parity change.
 
