@@ -3,9 +3,8 @@
 Single-app transition (2026-11-05): standard-identity assistant packaging is verified using
 `packaging/macos/assistant-preview.sh --standard`. It uses normal DeckCraft preferences and the
 existing shared assistant store, with signed underlying release metadata. The ordinary upstream
-self-updater is disabled; compatible updates are owned by the launcher workstream. Packaging
-qualification is recorded below; installation/consolidation has not been claimed by this
-repository task. See [the packaging guide](../packaging/macos/assistant-preview.md).
+self-updater is disabled; compatible updates are owned by the launcher workstream. Packaging and both-Mac candidate model qualification are recorded in the ledger;
+installation/consolidation has not been claimed by this repository task. See [the packaging guide](../packaging/macos/assistant-preview.md).
 
 
 Both-Mac installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`,

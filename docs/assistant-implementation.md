@@ -200,3 +200,24 @@ steps with pinned fonts (including all23 WASM crates; existing WASM warnings rem
 `/private/tmp/deckcraft-standard-ci-20261105.log`. No new native/UI source or dependency change.
 Neither this package test nor historical Preview inference substitutes for the coordinator's
 normal-app installed-path acceptance on each Mac. VoiceOver/IME/clipboard not repeated.
+
+
+### Standard candidate native acceptance — 2026-11-05
+
+| Host | State | Source / exact native hash | Actual configured assistant and checks |
+|---|---|---|---|
+| AKsMini / arm64 | Verified | dfa02f39 / 5bfdd37235d9da677b43895aa198703334281be9f2688fa184ffb85f2fde7f03 | Codex account / gpt-6.1-terra, helper0.1.6;84.2s. Exact visible title, no save until requested, Undo/Redo, explicit save/reopen/render; owned PID32809 exited0, listener released. |
+| AKs-MBPro.local / arm64 | Verified | Same source/hash; independently checked transferred ZIP, native signature and standard ID | Same configured model/helper;15.05s and same native checks; owned PID121 exited0, listener released. |
+
+Both used the signed standard candidate outside /Applications, a disposable document/profile/AI
+store/workspace, and the normal local Codex account. No provider/model override was introduced.
+Normal installed app/profile, relevant shared AI configuration and app conversations were hashed
+before/after and unchanged. Candidate after-edit panel PNGs and saved/reopened slide rasters were
+inspected; exact text is `Native standard assistant verified.` including its final period.
+
+Mini receipt: `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-standard-native-udi0y0q8/report.json`.
+Book receipt: `/var/folders/z6/7ct4dgns2236tw0d27zdb9s40000gn/T/deckcraft-standard-native-6t4wdgxn/report.json`.
+Copied receipts/PNGs: `/private/tmp/craft-single-app-evidence/deck-{mini,book}/` on Mini.
+These checks qualify the exact candidate bytes; normal installed-path smoke, Preview removal
+and launcher delivery remain owned by the coordinator. No installation was performed here.
+Physical VoiceOver, IME and clipboard were not repeated.
