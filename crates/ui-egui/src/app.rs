@@ -40,6 +40,7 @@ impl SlideApp {
     pub fn new(session: Session, mut services: Services) -> Self {
         let audio_out = services.audio_out.take();
         SlideApp {
+            assistant: Default::default(),
             last_fill: serde_json::json!("accent1"),
             last_outline: serde_json::json!("tx1"),
             table_pen: serde_json::json!({"width": 1.0}),
@@ -219,6 +220,8 @@ impl SlideApp {
         // `raw_input_hook` retracts a batch that went stale.
         if !self.synthetic_batch_is_live(ctx) {
             self.drain_control(ctx);
+            self.assistant.ctx = Some(ctx.clone());
+            crate::assistant::poll(self, ctx);
             self.poll_opening();
             #[cfg(not(target_arch = "wasm32"))]
             updates_ui::tick(self, ctx);
@@ -315,6 +318,24 @@ impl SlideApp {
         let now = ui.input(|i| i.time);
         if self.tick_anim_preview(now) {
             ctx.request_repaint();
+        }
+        if self.assistant.open {
+            egui::Panel::right("assistant_panel")
+                .resizable(true)
+                .default_size(360.0)
+                .size_range(260.0..=600.0)
+                .frame(egui::Frame::NONE.fill(t.card).inner_margin(10))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.heading("Assistant");
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.button("Close").clicked() {
+                                self.assistant.open = false;
+                            }
+                        });
+                    });
+                    crate::assistant::pane(self, ui);
+                });
         }
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
             if self.backstage.is_some() {

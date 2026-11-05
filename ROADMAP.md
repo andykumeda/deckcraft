@@ -150,6 +150,9 @@ app's JSON control channel (`deckcraft --control PORT`).
 
 ## Progress log
 
+- 2026-11-04 (AI1, custom host): integrate the embedded shared assistant and existing MCP surface; source verification/delivery status is tracked in [the integration ledger](docs/assistant-implementation.md). No readiness re-estimate or installation claim.
+
+
 | Date | What landed |
 |---|---|
 | 2026-11-04 | Ogg Opus recovery keeps trailing packets without granules in the total duration, matching their recovered positions; valid end trimming stays covered |

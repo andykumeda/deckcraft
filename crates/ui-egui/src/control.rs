@@ -83,6 +83,14 @@ pub fn all_commands(app: &SlideApp) -> Value {
     for (id, label, sc, params) in crate::UI_COMMANDS {
         v.push(json!({"id": id, "label": label, "shortcut": sc, "params": params, "enabled": true, "ui": true}));
     }
+    for command in &mut v {
+        if matches!(command.get("id").and_then(Value::as_str), Some("file.close" | "file.revert"))
+            && let Some(fields) = command.as_object_mut()
+        {
+            fields.insert("params".into(), json!("{discard?: boolean} (save first or explicitly discard unsaved changes)"));
+        }
+    }
+    v.extend(crate::assistant::commands());
     Value::Array(v)
 }
 
@@ -133,6 +141,21 @@ fn f(p: &Value, k: &str) -> Option<f32> {
     p.get(k).and_then(Value::as_f64).map(|v| v as f32)
 }
 
+/// Missing file arguments are errors in automation, rather than native picker requests.
+fn run_programmatic(app: &mut SlideApp, id: &str, params: Value) -> Result<Value, String> {
+    if matches!(id, "file.open" | "file.save" | "file.saveAs" | "file.export") {
+        if params.get("path").is_some_and(|value| value.as_str().is_none_or(str::is_empty)) {
+            return Err("path must be a nonempty string".into());
+        }
+        let has_path = params.get("path").and_then(Value::as_str).is_some();
+        let needs_path = id != "file.save" || app.session.active().and_then(|doc| doc.path.as_deref()).is_none();
+        if !has_path && needs_path {
+            return Err(format!("{id} requires an explicit path; save untitled work to a path before continuing."));
+        }
+    }
+    app.run(id, params)
+}
+
 /// Dispatch one decoded control request and return an outcome for its caller to reply with.
 pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> Outcome {
     let p = &req.params;
@@ -141,7 +164,7 @@ pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> 
         "engine.execute" | "ui.menu.invoke" | "command" => {
             let Some(id) = s("command").or(s("id")) else { return err("missing `command`") };
             let params = p.get("params").cloned().filter(|v| !v.is_null()).unwrap_or(json!({}));
-            wrap(app.run(id, params))
+            if req.method == "ui.menu.invoke" { wrap(app.run(id, params)) } else { wrap(run_programmatic(app, id, params)) }
         }
         "engine.commands" => ok(all_commands(app)),
         "document.inspect" => wrap(app.run("document.inspect", json!({}))),
@@ -362,11 +385,23 @@ pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> 
             let Some(path) = s("path") else { return err("missing `path`") };
             wrap(app.open_path(path).map(|_| Value::Null))
         }
-        "app.save" => wrap(app.run("file.save", p.clone())),
-        "app.export" => wrap(app.run("file.export", p.clone())),
+        "app.save" => wrap(run_programmatic(app, "file.save", p.clone())),
+        "app.export" => wrap(run_programmatic(app, "file.export", p.clone())),
         "app.quit" => {
-            // Automation quits without asking (`{"save": true}` saves first).
-            if p.get("save").and_then(Value::as_bool) == Some(true) && !app.save_all() {
+            for flag in ["save", "discard"] {
+                if p.get(flag).is_some_and(|value| !value.is_boolean()) {
+                    return err(format!("`{flag}` must be true or false"));
+                }
+            }
+            let save = p.get("save").and_then(Value::as_bool) == Some(true);
+            let discard = p.get("discard").and_then(Value::as_bool) == Some(true);
+            if app.session.documents().iter().any(|doc| doc.is_dirty()) && !save && !discard {
+                return err("Presentations have unsaved changes. Save them first or explicitly pass save:true or discard:true.");
+            }
+            if save && app.session.documents().iter().any(|doc| doc.is_dirty() && doc.path.is_none()) {
+                return err("Save each untitled presentation to an explicit path before quitting; automation does not open a save dialog.");
+            }
+            if save && !app.save_all() {
                 return err("not every presentation could be saved");
             }
             app.quit_confirmed = true;

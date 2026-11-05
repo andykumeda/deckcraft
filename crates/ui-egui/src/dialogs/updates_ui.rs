@@ -12,6 +12,7 @@ pub(crate) struct Runtime {
     updater: Updater,
     /// The desktop host turns the check at start on; tests and the web build leave it off.
     enabled: bool,
+    disabled: bool,
     check_requested: bool,
     /// A manual check's result dialog is showing (checking, up to date or failed).
     result_open: bool,
@@ -19,16 +20,30 @@ pub(crate) struct Runtime {
 
 impl Default for Runtime {
     fn default() -> Self {
-        Self { updater: Updater::new(&crate::UPDATE_APP, VERSION), enabled: false, check_requested: false, result_open: false }
+        Self { updater: Updater::new(&crate::UPDATE_APP, VERSION), enabled: false, disabled: false, check_requested: false, result_open: false }
     }
 }
 
 pub(crate) fn enable(app: &mut SlideApp) {
-    app.updates_rt.enabled = true;
+    app.updates_rt.enabled = !app.updates_rt.disabled;
+}
+
+impl SlideApp {
+    /// Custom previews keep the shared helper updater, and disable the standard app updater.
+    pub fn disable_update_checks(&mut self) {
+        self.updates_rt.disabled = true;
+        self.updates_rt.enabled = false;
+        self.updates_rt.check_requested = false;
+        self.updates_rt.result_open = false;
+    }
 }
 
 /// Help > Check for Updates…: runs a check and reports the outcome either way.
 pub(crate) fn request_check(app: &mut SlideApp) {
+    if app.updates_rt.disabled {
+        app.set_status("Standard app updates are disabled for this custom build.");
+        return;
+    }
     if !matches!(app.updates_rt.updater.status(), Status::Checking) {
         app.updates_rt.check_requested = true;
         app.updates_rt.result_open = true;
@@ -36,6 +51,9 @@ pub(crate) fn request_check(app: &mut SlideApp) {
 }
 
 pub(crate) fn tick(app: &mut SlideApp, ctx: &egui::Context) {
+    if app.updates_rt.disabled {
+        return;
+    }
     let rt = &mut app.updates_rt;
     if std::mem::take(&mut rt.check_requested) {
         rt.updater.check_now(ctx);
@@ -46,8 +64,11 @@ pub(crate) fn tick(app: &mut SlideApp, ctx: &egui::Context) {
 }
 
 pub(crate) fn show(app: &mut SlideApp, ctx: &egui::Context) {
+    if app.updates_rt.disabled {
+        return;
+    }
     // The restart helper is scheduled before the app closes, so no update starts over unsaved work.
-    let clean = !app.session.documents().iter().any(|d| d.is_dirty());
+    let clean = !app.session.documents().iter().any(|d| d.is_dirty()) && crate::assistant::can_restart_for_update(app);
     match app.updates_rt.updater.show_if(ctx, clean) {
         Action::OpenUrl(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
         // The app's close path asks about unsaved work; the restart helper relaunches once the process exits.
@@ -76,5 +97,20 @@ mod tests {
         app.updates_rt.updater.offer(craft_update::Release { tag: "v99.0.0".into(), ..Default::default() });
         ctx.run_ui(egui::RawInput::default(), |ui| show(&mut app, ui.ctx())).textures_delta.clear();
         assert!(app.updates_rt.updater.prompt_open());
+    }
+}
+
+#[cfg(test)]
+mod assistant_preview_tests {
+    use super::*;
+    #[test]
+    fn disabled_standard_updates_cannot_be_reenabled_by_manual_check() {
+        let mut app = SlideApp::new(deckcraft_engine::Session::new(), crate::Services::default());
+        app.disable_update_checks();
+        enable(&mut app);
+        request_check(&mut app);
+        assert!(!app.updates_rt.enabled);
+        assert!(!app.updates_rt.check_requested);
+        assert!(app.status.as_ref().unwrap().0.contains("disabled"));
     }
 }

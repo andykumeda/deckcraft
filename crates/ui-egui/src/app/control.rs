@@ -7,28 +7,33 @@ impl SlideApp {
     pub(super) fn drain_control(&mut self, ctx: &egui::Context) {
         let Some(rx) = self.control_rx.take() else { return };
         while let Ok(req) = rx.try_recv() {
-            // A request whose sender gave up waiting (reply timeout) must not run late (#719).
-            if !req.take() {
-                continue;
-            }
-            let reply = req.reply.clone();
-            let revision = self.session.active().map(|d| d.revision);
-            match control::handle(self, ctx, &req) {
-                control::Outcome::Done(v) => {
-                    let _ = reply.send(v);
-                }
-                control::Outcome::Screenshot { path } => {
-                    let doc = self.session.active().map(|d| d.uid);
-                    if let Err(e) = self.capture.admit(path, reply.clone(), doc, web_time::Instant::now()) {
-                        let _ = reply.send(json!({"ok": false, "error": e}));
-                    }
-                }
-            }
-            if self.session.active().map(|d| d.revision) != revision {
-                self.note_application_edit(ctx);
-            }
+            self.dispatch_control_request(ctx, &req);
         }
         self.control_rx = Some(rx);
+    }
+
+    /// Both external MCP and the embedded panel use this admission and completion path.
+    pub(crate) fn dispatch_control_request(&mut self, ctx: &egui::Context, req: &control::ControlRequest) {
+        // A request whose sender gave up waiting (reply timeout) must not run late (#719).
+        if !req.take() {
+            return;
+        }
+        let reply = req.reply.clone();
+        let revision = self.session.active().map(|d| d.revision);
+        match control::handle(self, ctx, req) {
+            control::Outcome::Done(v) => {
+                let _ = reply.send(v);
+            }
+            control::Outcome::Screenshot { path } => {
+                let doc = self.session.active().map(|d| d.uid);
+                if let Err(e) = self.capture.admit(path, reply.clone(), doc, web_time::Instant::now()) {
+                    let _ = reply.send(json!({"ok": false, "error": e}));
+                }
+            }
+        }
+        if self.session.active().map(|d| d.revision) != revision {
+            self.note_application_edit(ctx);
+        }
     }
 
     /// Save completed screenshots on the app thread and send exactly one reply each.

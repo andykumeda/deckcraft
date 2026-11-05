@@ -51,6 +51,7 @@ impl eframe::App for App {
     }
     fn on_exit(&mut self) {
         save_prefs(&self.0);
+        self.0.assistant = Default::default();
         // macOS (#279): end the process here, before eframe tears the window down. AccessKit's
         // macOS adapter subclasses the window's content view and restores its class on teardown;
         // AppKit's Touch Bar support observes that view (KVO), so in the next display cycle
@@ -67,8 +68,16 @@ impl eframe::App for App {
 }
 
 /// The per-user settings directory: `ui.json`, `prefs.json` and `logs/` live here.
-fn config_dir() -> Option<std::path::PathBuf> {
-    if cfg!(target_os = "macos") {
+fn config_dir() -> Result<Option<std::path::PathBuf>, String> {
+    settings_dir(std::env::var_os("DECKCRAFT_PROFILE_DIR").as_deref())
+}
+
+fn settings_dir(override_dir: Option<&std::ffi::OsStr>) -> Result<Option<std::path::PathBuf>, String> {
+    if let Some(path) = override_dir {
+        let path = std::path::PathBuf::from(path);
+        return if path.is_absolute() { Ok(Some(path)) } else { Err("DECKCRAFT_PROFILE_DIR must be an absolute directory path.".into()) };
+    }
+    Ok(if cfg!(target_os = "macos") {
         std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library/Application Support/DeckCraft"))
     } else if cfg!(windows) {
         std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("DeckCraft"))
@@ -77,14 +86,14 @@ fn config_dir() -> Option<std::path::PathBuf> {
             .map(std::path::PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config")))
             .map(|c| c.join("deckcraft"))
-    }
+    })
 }
 
 fn load_prefs(app: &mut SlideApp) {
     if std::env::var_os("DECKCRAFT_NO_PREFS").is_some() {
         return;
     }
-    let Some(dir) = config_dir() else { return };
+    let Ok(Some(dir)) = config_dir() else { return };
     let (ui, prefs) = deckcraft_ui_egui::settings::load(&dir);
     if let Some(ui) = ui {
         app.ui = ui;
@@ -98,7 +107,7 @@ fn save_prefs(app: &SlideApp) {
     if std::env::var_os("DECKCRAFT_NO_PREFS").is_some() {
         return;
     }
-    if let Some(dir) = config_dir() {
+    if let Ok(Some(dir)) = config_dir() {
         deckcraft_ui_egui::settings::save(&dir, &app.ui, &app.session.prefs);
     }
 }
@@ -114,6 +123,7 @@ fn services() -> Services {
                     &["wav", "mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "aif", "aiff", "aifc", "caf", "wma", "weba", "mka"],
                 ),
                 "video" => d.add_filter("Video", &["mp4", "m4v", "mov", "webm", "mkv", "wmv"]),
+                "assistant" => d,
                 "theme" => d.add_filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx"]).add_filter("Office Theme", &["thmx"]),
                 _ => d
                     .add_filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx"])
@@ -140,11 +150,12 @@ fn services() -> Services {
 const APP_ID: &str = "ai.storyteller.deckcraft";
 
 const USAGE: &str = "\
-Usage: deckcraft [--control PORT] [--sample] [--show] [FILE...]
+Usage: deckcraft [--control PORT] [--sample] [--show] [--disable-updates] [FILE...]
 
   --control PORT  JSON control server on 127.0.0.1:PORT
   --sample        open the sample presentation
   --show          start the slide show
+  --disable-updates  disable standard app updates (for custom previews)
   --help, -h      print this help and exit
   --version, -V   print the version and exit
 
@@ -154,7 +165,7 @@ A PowerPoint Show (.ppsx) given last starts its slide show.
 enum Startup {
     Help,
     Version,
-    Run { control_port: Option<u16>, files: Vec<String>, sample: bool, show: bool },
+    Run { control_port: Option<u16>, files: Vec<String>, sample: bool, show: bool, disable_updates: bool },
 }
 
 /// `--help` and `--version` leave before the window and the log file.
@@ -162,12 +173,14 @@ fn startup(mut control_port: Option<u16>, args: impl IntoIterator<Item = String>
     let mut files = Vec::new();
     let mut sample = false;
     let mut show = false;
+    let mut disable_updates = false;
     let mut args = args.into_iter();
     while let Some(a) = args.next() {
         match a.as_str() {
             "--control" => control_port = args.next().and_then(|p| p.parse().ok()),
             "--sample" => sample = true,
             "--show" => show = true,
+            "--disable-updates" => disable_updates = true,
             "--version" | "-V" => return Startup::Version,
             "--help" | "-h" => return Startup::Help,
             // The process serial number older macOS adds when Finder launches the app.
@@ -175,7 +188,15 @@ fn startup(mut control_port: Option<u16>, args: impl IntoIterator<Item = String>
             _ => files.push(a),
         }
     }
-    Startup::Run { control_port, files, sample, show }
+    Startup::Run { control_port, files, sample, show, disable_updates }
+}
+
+fn version_text(sha: Option<&str>) -> String {
+    let version = format!("deckcraft {}", env!("CARGO_PKG_VERSION"));
+    match sha.filter(|sha| !sha.is_empty()) {
+        Some(sha) => format!("{version} ({})", sha.chars().take(8).collect::<String>()),
+        None => version,
+    }
 }
 
 fn app_icon() -> Option<egui::IconData> {
@@ -196,23 +217,29 @@ fn main() -> eframe::Result {
         }
         return Ok(());
     }
-    let (control_port, files, sample, show) =
+    let (control_port, files, sample, show, disable_updates) =
         match startup(std::env::var("DECKCRAFT_CONTROL_PORT").ok().and_then(|p| p.parse().ok()), std::env::args().skip(1)) {
             Startup::Help => {
                 print!("{USAGE}");
                 return Ok(());
             }
             Startup::Version => {
-                println!("deckcraft {}", env!("CARGO_PKG_VERSION"));
+                println!("{}", version_text(option_env!("DECKCRAFT_BUILD_SHA")));
                 return Ok(());
             }
-            Startup::Run { control_port, files, sample, show } => (control_port, files, sample, show),
+            Startup::Run { control_port, files, sample, show, disable_updates } => (control_port, files, sample, show, disable_updates),
         };
+    let settings_dir = match config_dir() {
+        Ok(dir) => dir,
+        Err(error) => {
+            return Err(eframe::Error::AppCreation(Box::new(std::io::Error::new(std::io::ErrorKind::InvalidInput, error))));
+        }
+    };
     log::info!("DeckCraft {} ({} {})", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
     // The log file lives under the settings directory; opened after the arguments, so `--help` and
     // `--version` leave no file behind. Records logged until now are written to it first.
     if let Some(logger) = logger {
-        match config_dir().map(|d| logger.attach_dir(&d.join(logging::LOG_DIR))) {
+        match settings_dir.map(|d| logger.attach_dir(&d.join(logging::LOG_DIR))) {
             Some(Ok(path)) => log::info!("log file {}", path.display()),
             Some(Err(e)) => log::warn!("no log file: {e}"),
             None => {
@@ -270,7 +297,12 @@ fn main() -> eframe::Result {
             deckcraft_ui_egui::install_ime_pass_hooks(&cc.egui_ctx);
             let mut app = SlideApp::new(Session::new(), services());
             load_prefs(&mut app);
-            app.enable_update_checks();
+            app.enable_shared_assistant();
+            if disable_updates {
+                app.disable_update_checks();
+            } else {
+                app.enable_update_checks();
+            }
             // AutoRecover: reopen what a previous run left unsaved, then keep it current.
             if std::env::var_os("DECKCRAFT_NO_RECOVERY").is_none() {
                 app.session.recovery_dir = deckcraft_engine::recovery::default_dir();
@@ -343,11 +375,12 @@ mod tests {
         assert!(matches!(startup(None, ["--version".to_string()]), Startup::Version));
         let launch = startup(Some(9), ["--sample".to_string(), "--control".to_string(), "4242".to_string(), "talk.pptx".to_string()]);
         assert!(matches!(launch, Startup::Run { .. }));
-        if let Startup::Run { control_port, files, sample, show } = launch {
+        if let Startup::Run { control_port, files, sample, show, disable_updates } = launch {
             assert_eq!(control_port, Some(4242));
             assert_eq!(files, ["talk.pptx".to_string()]);
             assert!(sample);
             assert!(!show);
+            assert!(!disable_updates);
         }
     }
 
@@ -454,5 +487,29 @@ mod tests {
         let script = include_str!("../../../packaging/windows/package.ps1");
         assert!(script.contains("ExtractIconEx"), "package.ps1 does not count the exe's icons");
         assert!(script.contains("has no embedded icon"), "package.ps1 does not reject an iconless exe");
+    }
+}
+
+#[cfg(test)]
+mod assistant_preview_tests {
+    use super::*;
+    #[test]
+    fn custom_preview_flags_profiles_and_version_are_explicit() {
+        match startup(None, ["--disable-updates".into(), "sample.deckcraft".into()]) {
+            Startup::Run { disable_updates, files, .. } => {
+                assert!(disable_updates);
+                assert_eq!(files, ["sample.deckcraft"]);
+            }
+            _ => panic!("must start preview"),
+        }
+        for value in ["", "relative", "~/relative"] {
+            assert!(settings_dir(Some(std::ffi::OsStr::new(value))).is_err());
+        }
+        let path = std::env::temp_dir().join("deckcraft-preview-profile");
+        assert_eq!(settings_dir(Some(path.as_os_str())).unwrap(), Some(path));
+        let plain = format!("deckcraft {}", env!("CARGO_PKG_VERSION"));
+        assert_eq!(version_text(None), plain);
+        assert_eq!(version_text(Some("")), plain);
+        assert_eq!(version_text(Some("0123456789abcdef")), format!("{plain} (01234567)"));
     }
 }

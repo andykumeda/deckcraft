@@ -74,7 +74,7 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, bs: &mut Backstage) {
                 (true, false) => ("This presentation has never been saved.", false),
             };
             if task(ui, Icon::ResetSlide, "Revert", "Manage Presentation", detail, can_revert) {
-                let _ = app.run("file.revert", json!({}));
+                let _ = app.run("file.revert", json!({"discard": true}));
             }
         });
         ui.add_space(30.0);

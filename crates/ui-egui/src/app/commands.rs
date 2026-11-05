@@ -18,7 +18,15 @@ impl SlideApp {
     /// Run a command by id (UI commands here, everything else in the engine). Errors show in the
     /// status bar and are returned.
     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
-        let r = if UI_COMMANDS.iter().any(|c| c.0 == id) {
+        let discards = matches!(id, "file.close" | "file.revert");
+        let r = if discards && params.get("discard").is_some_and(|value| !value.is_boolean()) {
+            Err("discard must be true or false".into())
+        } else if discards && self.session.active().is_some_and(|doc| doc.is_dirty()) && params.get("discard").and_then(Value::as_bool) != Some(true)
+        {
+            Err("The presentation has unsaved changes. Save it first, or explicitly pass discard:true to discard them.".into())
+        } else if let Some(result) = crate::assistant::command(self, id, &params) {
+            result
+        } else if UI_COMMANDS.iter().any(|c| c.0 == id) {
             self.run_ui(id, &params)
         } else {
             self.session.execute(id, &params).map_err(|e| e.to_string())

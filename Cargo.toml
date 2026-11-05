@@ -64,6 +64,11 @@ craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f
 # craft-update: app-specific pretend versions apply to startup and manual checks.
 craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", features = ["egui"] }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", version = "=0.1.0" }
+# Embedded panel host; the separately installed helper owns providers, settings and approvals.
+craft-ai-core = { git = "https://github.com/andykumeda/craft-libs", rev = "1ebb61ac04923c0cd79e11514eddebd38a99793c" }
+craft-ai-native = { git = "https://github.com/andykumeda/craft-libs", rev = "1ebb61ac04923c0cd79e11514eddebd38a99793c" }
+craft-assistant = { git = "https://github.com/andykumeda/craft-libs", rev = "1ebb61ac04923c0cd79e11514eddebd38a99793c" }
+craft-assistant-ui = { package = "craft-ui", git = "https://github.com/andykumeda/craft-libs", rev = "1ebb61ac04923c0cd79e11514eddebd38a99793c" }
 i_overlay = "9"
 quick-xml = "0.41"
 zip = { version = "3", default-features = false, features = ["deflate"] }

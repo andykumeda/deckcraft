@@ -49,6 +49,10 @@ impl SlideApp {
 
     /// Keyboard and clipboard for the slide (when no text field has focus).
     pub(super) fn keyboard(&mut self, ctx: &egui::Context) {
+        if crate::assistant::owns_keyboard(self) {
+            self.suspend_ime_reset(ctx.viewport_id());
+            return;
+        }
         let events = ctx.input(|i| i.events.clone());
         // Ctrl+V with only an image on the clipboard: egui-winit sends no Paste event and swallows the
         // key press, so the release of a V press never seen is the paste. Tracked even while a text

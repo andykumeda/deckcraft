@@ -37,6 +37,14 @@ bodies hold paragraphs of runs with DrawingML properties; formatting resolves sl
 master → theme at render time. Transitions live on slides; animations are the flat ordered list the
 Animation Pane shows, rebuilt into PowerPoint's timing tree on save.
 
+## Shared assistant host
+
+The custom native UI consumes the existing MCP server through private request/reply channels and
+embeds the shared helper through its Controller. Providers, settings and approvals remain in that
+helper; no listener is started by the panel. The xtask table keeps MCP and UI at L6 (the AGENTS
+overview names UI L7), with only an explicit MCP-before-UI same-layer dependency order. See
+[the integration ledger](assistant-implementation.md).
+
 ## Commands and frontends
 
 Every user-visible action is a `CommandSpec` (id, label, ribbon/menu place, shortcut, params doc,
@@ -103,3 +111,5 @@ shaping for notes and footers; slide layout, rasterization, font selection, text
 links and outlines remain app-owned. PDF embedding and all Hayro production dependencies
 are disabled. Native builds enable parallel compression on the same pinned Krilla backend;
 WASM keeps it disabled. Generated-PDF assertions use a std-only parser as a development dependency.
+
+AI1 source qualification (2026-11-04): shared source `1ebb61ac04923c0cd79e11514eddebd38a99793c`, helper minimum0.1.6; full CI and isolated actual Terra edit/Undo/save/reopen/render passed. See [assistant implementation ledger](assistant-implementation.md) for exact receipts and pending native delivery checks.

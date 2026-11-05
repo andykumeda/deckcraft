@@ -150,6 +150,13 @@ crashed survives the next start. The file stops growing at 16 MiB. `--version` w
 The logger is `apps/deckcraft/src/logging.rs`; the realtime audio callback does not log. The web
 app logs to the browser console instead.
 
+## Embedded assistant (custom desktop host)
+
+This modified source adds the independently installed shared assistant inside DeckCraft. Open
+**View → Assistant** at the ribbon's far right; the helper gear contains its existing settings.
+See [assistant help](docs/assistant.md) and [actual verification/delivery state](docs/assistant-implementation.md).
+This is not an official upstream release.
+
 ## Agents, CLI and MCP
 
 Every action in DeckCraft is a command with a stable id, so people, scripts and AI agents use the

@@ -73,7 +73,8 @@ pub const TABLE: &[(&str, Class)] = &[
 pub const DEV_EXCEPTIONS: &[(&str, &str)] = &[("pptx", "engine")];
 
 /// Explicit orderings *within* a layer (earlier may be used by later).
-pub const INTRA_LAYER_ORDER: &[&[&str]] = &[];
+// The existing table puts both at L6; the GUI consumes the headless MCP catalog, never the reverse.
+pub const INTRA_LAYER_ORDER: &[&[&str]] = &[&["mcp", "ui-egui"]];
 
 fn intra_layer_allowed(from: &str, to: &str) -> bool {
     let (from, to) = (short_name(from), short_name(to));
@@ -348,5 +349,11 @@ mod tests {
         assert!(doc.deps[0].workspace && !doc.deps[1].workspace);
         assert_eq!(doc.deps[2].kind, Dev);
         assert!(check(&g).is_empty());
+    }
+    #[test]
+    fn assistant_gui_consumes_headless_mcp_without_reversing_the_layer_boundary() {
+        assert!(check(&[c("deckcraft-ui-egui", &[("deckcraft-mcp", Normal, true)])]).is_empty());
+        assert!(!check(&[c("deckcraft-mcp", &[("deckcraft-ui-egui", Normal, true)])]).is_empty());
+        assert!(!check(&[c("deckcraft-engine", &[("deckcraft-ui-egui", Normal, true)])]).is_empty());
     }
 }

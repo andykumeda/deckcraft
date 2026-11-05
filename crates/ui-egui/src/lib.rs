@@ -15,6 +15,7 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     ..craft_update::suite::DECKCRAFT
 };
 
+pub mod assistant;
 pub mod backstage;
 pub mod canvas;
 pub mod capture;
@@ -215,6 +216,7 @@ struct InputTarget {
 }
 
 pub struct SlideApp {
+    pub assistant: assistant::Assistant,
     /// Shape Fill's last colour (a command colour parameter): the button applies it again. Accent 1 until one is picked.
     pub last_fill: serde_json::Value,
     /// Shape Outline's last colour, likewise. Text 1 until one is picked.
