@@ -1,6 +1,6 @@
 # AI1 — shared assistant host integration
 
-Status: **Normal assistant-enabled DeckCraft installed and verified on both Macs**, 2026-11-05. Active Preview copies are removed on both Macs with verified rollback ZIPs retained; the Mini legacy MCP app shortcut is retired. Previous Preview delivery remains historical. No public release.
+Status: **Normal assistant-enabled DeckCraft installed and verified on both Macs; top-toolbar toggle available from Home**, 2026-11-05. Active Preview copies are removed on both Macs with verified rollback ZIPs retained; the Mini legacy MCP app shortcut is retired. Previous Preview delivery remains historical. No public release.
 
 The initial workstream table below is historical; current normal-app installation and duplicate
 retirement are recorded at the end of this ledger.
@@ -305,7 +305,7 @@ is not declared complete by this DeckCraft record.
 |---|---|---|
 | MacBook report diagnosis | Verified | Standard installed source dfa02f39/protocol1 and helper0.1.7; independent installed panel/status/light/dark/render smoke passed, no inference. Existing toggle was only in View ribbon. Receipt `/private/tmp/deckcraft-toolbar-book-before/report.json` on Mini; original Book root ends `deckcraft-installed-panel-z35yqf0n`. Normal profile, AI store and app bytes unchanged; owned PID17886 exited0 and listener released. |
 | Title-bar move | Verified | Reuse sparkle toggle beside Light/Dark on every tab, remove View-only duplicate, preserve accessible name and click/keyboard command. Appearance keeps its existing Palette icon in both themes so dark mode does not show two adjacent sparkle icons. Check 600/1440 widths and both themes. |
-| Standard package and both-Mac installation | Not started | Signed standard identity/protocol/source and actual toggle/panel checks on each Mac; preserve rollback and existing data. |
+| Standard package and both-Mac installation | Deployed | Signed standard identity/protocol/source and actual toggle/panel checks on each Mac; preserve rollback and existing data. |
 
 The fresh MacBook check demonstrates the panel is installed and works. The old toggle lived
 only in the View ribbon, and startup Home/Backstage does not render a ribbon at all. The title
@@ -323,3 +323,49 @@ Clippy, tests, doctests, assets, layers, all23 WASM crates) with the release-pin
 WASM warnings remain. No installation or fresh inference is claimed at this checkpoint; package
 and native both-Mac click/panel acceptance remain pending. No provider, helper, protocol or
 document-engine change. Physical VoiceOver/IME/clipboard remain untested.
+
+Delivery checkpoint: optimized build of native source `86a35ba2` is running with one Cargo job.
+Both hosts independently verified exact current native rollback ZIPs before replacement under
+`~/Library/Application Support/Craft/retired-apps/2026-11-05-deck-toolbar.noindex/`; each receipt
+records the old native SHA-256 `5bfdd37235d9da677b43895aa198703334281be9f2688fa184ffb85f2fde7f03`.
+Verified systems are AKsMini/arm64/macOS27.2 and AKs-MBPro.local/arm64/macOS27.3. No application
+replacement has occurred at this checkpoint.
+
+#### Completed top-toolbar delivery — 2026-11-05
+
+Both normal `/Applications/DeckCraft.app` installations are now version0.15.1/native source
+`86a35ba2f9ab22a7000ca44c5ce363edc914092d`, based on official v0.15.1/9bac60ff. Their exact signed
+native SHA-256 is `f63f1d94ba3acf141d2a7eca79a4a6b30182f4a0ddc2b614d24eab9ba958f92e`. The installed
+ArtCraft Launcher performed both protected replacements after independent no-running-Deck checks.
+The signed ZIP/DMG extraction, mount/copy and standard archive identity/profile/update-guard
+checks passed; invalid metadata was rejected. Artifacts: `dist/toolbar/86a35ba2/`. The native
+optimized build used one Cargo job and the same release-pinned permitted fonts as full CI.
+
+| Host | State | Native acceptance and receipt |
+|---|---|---|
+| AKsMini / arm64 / macOS27.2 | Deployed | Actual top-toolbar click open/close and Home-without-a-deck toggle; helper0.1.7 ready with configured Codex/Terra route;600/1440-point light/dark captures and slide render. Owned PID80763 exited0 and listener released. Receipt `/var/folders/cg/796c5bys74db15ww0b_qvw8c0000gn/T/deckcraft-installed-panel-zz7ag6z3/report.json`. |
+| AKs-MBPro.local / arm64 / macOS27.3 | Deployed | Independent same checks, same signed native hash. Owned PID23310 exited0 and listener released. Original receipt `/var/folders/z6/7ct4dgns2236tw0d27zdb9s40000gn/T/deckcraft-installed-panel-2myduo58/report.json`; copied receipt/PNGs `/private/tmp/deckcraft-toolbar-installed-book/` on Mini. |
+
+Representative installed PNGs on each host, including MacBook Home with Assistant open, were
+reviewed: the sparkle is distinct from the neighbouring appearance palette in both themes.
+All35 functional resource files match the exact pre-update bundle byte-for-byte on both hosts;
+AppleDouble `._` archive records are Finder metadata and excluded from that comparison.
+Synthetic disk bytes, normal document profiles, shared AI configuration and existing app chats
+remained unchanged in both isolated smokes. No inference request was sent. The first candidate
+harness used `ui.inspect.home`, which means Backstage over an open presentation, to assert the
+empty Home screen; that assertion was corrected to `backstage == "home"`. The corrected candidate
+and both installed runs pass; no product code changed for that harness correction.
+
+Exact old application ZIPs and receipts remain in the per-host retirement folder above. The
+previous Mini managed cache ZIP/fingerprint are retained under
+`~/Library/Caches/Craft Integrated Builds/deckcraft/v0.15.1/before-toolbar-_394no1_/`. Both Macs
+still have no active Deck Preview. The owned extracted candidate was unregistered and removed
+after verified installed acceptance; only signed archive/cache artifacts remain. No owner
+application was closed, no profile merged and no credential/provider route changed.
+
+Native source remains86a35ba2; documentation-only closeout advances the local branch and its
+qualified cache fingerprint without changing that signed binary. Existing upstream remote
+permissions do not allow a source push; no new fork, upstream-main push, public release or
+notarization was attempted. Physical VoiceOver/IME/clipboard and fresh model inference were not
+repeated. The unrelated dark-theme redraw limitation recorded earlier remains outside this
+change; no engine/parity fix is claimed.

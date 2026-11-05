@@ -1,7 +1,8 @@
 # Embedded desktop assistant
 
 Normal-app rollout (2026-11-05): `/Applications/DeckCraft.app` now contains the assistant on
-both Macs, version0.15.1/source dfa02f39. It uses normal DeckCraft preferences and the existing
+both Macs, version0.15.1/native source86a35ba2. The Assistant sparkle toggle is now beside
+Light/Dark appearance in the top toolbar, including Home before opening any presentation. It uses normal DeckCraft preferences and the existing
 shared assistant store. Both installed paths passed no-model panel/status/render checks with
 helper0.1.7; light/dark message-box outlines were inspected. Compatible replacements are owned
 by ArtCraft Launcher, while the ordinary upstream self-updater is disabled. The active DeckCraft Assistant Preview copies have been removed on both Macs after verified
