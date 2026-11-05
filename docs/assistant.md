@@ -17,8 +17,9 @@ signed package checks and actual configured Terra edit/Undo/save/reopen/render p
 independently on the Mini and MacBook. The previous Mini preview is retained for rollback.
 Exact evidence and remaining manual checks are in [the integration ledger](assistant-implementation.md#latest-0151-package-and-both-mac-delivery).
 
-The custom desktop host provides **View → Assistant**, a sparkle control at the far right of the
-ribbon. It opens the shared assistant inside DeckCraft. The helper's gear opens its existing
+The custom desktop host provides an **Assistant** sparkle icon in the top toolbar beside
+**Light/Dark appearance**. It is available on every ribbon tab and on Home before opening a
+presentation, and opens the shared assistant inside DeckCraft. The helper's gear opens its existing
 provider, model and connection settings; the host adds no second provider interface. Browser
 inference is unavailable. Host configuration and actual verification are tracked in
 [the integration ledger](assistant-implementation.md).

@@ -80,16 +80,14 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
         if icon_toggle(&mut right, Icon::CommentsBubble, "Comments", has_doc, app.ui.pane.as_deref() == Some("comments")).clicked() {
             let _ = app.run("view.pane", json!({"pane": "comments", "toggle": true}));
         }
-        if icon_toggle(
-            &mut right,
-            if app.ui.brightness == theme::Brightness::Dark { Icon::Sparkle } else { Icon::Palette },
-            "Light/Dark appearance",
-            true,
-            false,
-        )
-        .clicked()
-        {
+        if icon_toggle(&mut right, Icon::Palette, "Light/Dark appearance", true, false).clicked() {
             let _ = app.run("view.dark", json!({}));
+        }
+        let open = app.assistant.open;
+        let assistant = icon_toggle(&mut right, Icon::Sparkle, "Assistant", true, open);
+        assistant.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, "Assistant"));
+        if assistant.on_hover_text("Show or hide the Assistant pane").clicked() {
+            let _ = app.run("ui.assistant", json!({}));
         }
     });
 }

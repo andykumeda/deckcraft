@@ -4,11 +4,11 @@ use deckcraft_engine::Session;
 use egui_kittest::kittest::Queryable;
 
 #[test]
-fn assistant_view_control_is_named_pinned_and_keyboard_operable() {
+fn assistant_title_control_is_named_beside_appearance_and_keyboard_operable() {
     for width in [600.0, 1440.0] {
         for dark in [false, true] {
             let mut app = SlideApp::new(Session::with_new(), Services::default());
-            app.ui.tab = "View".into();
+            app.ui.tab = "Home".into();
             app.ui.brightness = if dark { crate::theme::Brightness::Dark } else { crate::theme::Brightness::Light };
             let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(width, 900.0)).build_ui_state(
                 |ui, app: &mut SlideApp| {
@@ -19,7 +19,9 @@ fn assistant_view_control_is_named_pinned_and_keyboard_operable() {
             );
             harness.run_steps(6);
             let button = harness.get_by_role_and_label(egui::Role::Button, "Assistant");
-            assert!(button.rect().left() > width - 140.0 && button.rect().right() <= width);
+            let appearance = harness.get_by_role_and_label(egui::Role::Button, "Light/Dark appearance");
+            assert!((button.rect().center().y - appearance.rect().center().y).abs() < 1.0);
+            assert!((button.rect().right() - appearance.rect().left()).abs() <= 8.0);
             button.click();
             harness.run_steps(3);
             assert!(harness.state().assistant.open);
@@ -28,8 +30,17 @@ fn assistant_view_control_is_named_pinned_and_keyboard_operable() {
             harness.key_press(egui::Key::Space);
             harness.run_steps(3);
             assert!(!harness.state().assistant.open);
+            harness.state_mut().ui.tab = "View".into();
+            harness.run_steps(3);
+            let button = harness.get_by_role_and_label(egui::Role::Button, "Assistant");
+            assert!(button.rect().bottom() < 38.0, "View keeps one Assistant control in the title bar");
             assert_eq!(harness.state().session.documents().len(), 1);
             assert!(!harness.state().session.active().unwrap().is_dirty());
+            harness.state_mut().session = Session::new();
+            harness.run_steps(3);
+            harness.get_by_role_and_label(egui::Role::Button, "Assistant").click();
+            harness.run_steps(3);
+            assert!(harness.state().assistant.open, "Assistant is reachable from Home without a deck");
         }
     }
 }

@@ -185,17 +185,7 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
         let card = Rect::from_min_max(pos2(rect.min.x + 8.0, rect.min.y + 30.0), pos2(rect.max.x - 8.0, rect.min.y + 30.0 + RIBBON_H + 10.0));
         ui.painter().rect_filled(card.translate(vec2(0.0, 1.0)), CornerRadius::same(10), t.card_border);
         ui.painter().rect_filled(card, CornerRadius::same(10), t.card);
-        let mut inner = Rect::from_min_size(pos2(card.min.x + 10.0, card.min.y + 5.0), vec2(card.width() - 20.0, RIBBON_H));
-        if app.ui.tab == "View" {
-            let mut right = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::right_to_left(egui::Align::Min)));
-            let open = app.assistant.open;
-            let button = big_button_ex(&mut right, Icon::Sparkle, "Assistant", true, false, open).0;
-            button.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, "Assistant"));
-            if button.on_hover_text("Show or hide the Assistant pane").clicked() {
-                let _ = app.run("ui.assistant", json!({}));
-            }
-            inner.max.x = right.available_rect_before_wrap().right() - 8.0;
-        }
+        let inner = Rect::from_min_size(pos2(card.min.x + 10.0, card.min.y + 5.0), vec2(card.width() - 20.0, RIBBON_H));
         let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(inner));
         cui.set_clip_rect(inner.expand2(vec2(0.0, 3.0)));
         // Reserve a gutter on both sides for the overflow chevrons. They are painted and

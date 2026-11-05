@@ -297,3 +297,29 @@ closeout. Candidate model acceptance, final installed no-model rendering and the
 dark redraw A/B remain the evidence above; the redraw root cause is still unknown and no fix is
 claimed. The overall suite task, including normal PDFCraft rollout, is tracked separately and
 is not declared complete by this DeckCraft record.
+
+
+### Discoverable top-toolbar control — 2026-11-05
+
+| Work | State | Acceptance and evidence |
+|---|---|---|
+| MacBook report diagnosis | Verified | Standard installed source dfa02f39/protocol1 and helper0.1.7; independent installed panel/status/light/dark/render smoke passed, no inference. Existing toggle was only in View ribbon. Receipt `/private/tmp/deckcraft-toolbar-book-before/report.json` on Mini; original Book root ends `deckcraft-installed-panel-z35yqf0n`. Normal profile, AI store and app bytes unchanged; owned PID17886 exited0 and listener released. |
+| Title-bar move | Verified | Reuse sparkle toggle beside Light/Dark on every tab, remove View-only duplicate, preserve accessible name and click/keyboard command. Appearance keeps its existing Palette icon in both themes so dark mode does not show two adjacent sparkle icons. Check 600/1440 widths and both themes. |
+| Standard package and both-Mac installation | Not started | Signed standard identity/protocol/source and actual toggle/panel checks on each Mac; preserve rollback and existing data. |
+
+The fresh MacBook check demonstrates the panel is installed and works. The old toggle lived
+only in the View ribbon, and startup Home/Backstage does not render a ribbon at all. The title
+bar is always rendered, so the move also makes Assistant reachable before opening a deck.
+No missing helper or upstream-only app was found.
+`plan/STATUS.md` is absent in this checkout. Baseline full CI was started before source changes,
+then stopped during cold-cache compilation; it is not a passing baseline claim.
+
+Source qualification: the positioning/accessibility regression failed on the old layout with no
+Assistant node on Home, then passed after the move. It checks 600/1440-point light/dark layouts,
+adjacency, click/Space toggling, the absence of a second View control, a clean document, and Home
+without any presentation. Full `cargo xtask ci` passed all eight gates (fmt, pdf-deps, strict
+Clippy, tests, doctests, assets, layers, all23 WASM crates) with the release-pinned craft-fonts
+`37827adc41fd165f9a9234ac40f94dbad353aa69`. Log: `/private/tmp/deckcraft-toolbar-ci.log`. Existing
+WASM warnings remain. No installation or fresh inference is claimed at this checkpoint; package
+and native both-Mac click/panel acceptance remain pending. No provider, helper, protocol or
+document-engine change. Physical VoiceOver/IME/clipboard remain untested.
