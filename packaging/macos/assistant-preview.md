@@ -31,3 +31,7 @@ Status: **Deployed on Mini**, 2026-11-04, packaged source `a3cf375e`. Full final
 ZIP/DMG extraction/mount/copy checks, installed signature and native Terra edit/Undo/save/reopen
 passed. Standard DeckCraft is unchanged. MacBook installation is deferred while offline.
 Exact checksums, receipts and remaining manual checks are in [the delivery ledger](../../docs/assistant-implementation.md#mini-preview-delivery--2026-11-04).
+
+Latest0.15.1 reconciliation: full source CI and native Terra acceptance passed; new versioned
+artifacts and both-Mac delivery are in progress in the integration ledger. Retain the existing
+Mini preview as rollback and use the same signed bytes on the MacBook.

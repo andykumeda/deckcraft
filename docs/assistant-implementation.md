@@ -84,3 +84,32 @@ Receipts: `/private/tmp/deckcraft-preview-install-mini.log`,
 All source/docs are committed locally. Existing upstream remote grants READ only; no new fork,
 new remote, upstream push or public release was created. Native VoiceOver/IME/clipboard and
 MacBook Deck acceptance remain pending. Native external-tool changes are outside DeckCraft Undo.
+
+
+## Latest official base reconciliation — 2026-11-04
+
+Status: **In progress**. The owner reauthorized MacBook delivery and requested latest standard
+and private previews on both Macs. Official `v0.15.1` (`9bac60ff53029039c82083ee574c22d74c1541f1`)
+is merged into the existing private branch; assistant helper minimum0.1.6, all25 tools, dirty
+and stale-target guards, isolated profile, disabled standard updater and source-stamped
+packaging are retained. Standard app updates are owned separately and are not part of this
+preview installer. No upstream/fork publication is authorized; commits remain local.
+
+| Work | State | Acceptance |
+| --- | --- | --- |
+| Pre-edit baseline | Verified | `/private/tmp/deckcraft-latest-baseline-ci.log`: all8 gates passed with clean pinned font input37827. Local plan/STATUS and execution-plan files were absent. |
+| Official base merge | Verified | Version0.15.1, upstream PPTX media-controls roundtrip and inactive-control-show fixes; preserve existing custom assistant files. Conflicts preserve the custom progress header and new upstream roundtrip test. |
+| Final source / package | In progress | Full final CI all8 gates passed; native Terra source acceptance19.131s passed. Signed source-stamped artifacts are next. |
+| Mini preview replacement | Not started | Preserve prior a3cf375e rollback, profiles/helper, and standard app; actual installed model/edit/Undo/save/reopen/render. |
+| MacBook first preview install | Not started | Separate preview only; same signed artifact, actual installed acceptance. |
+
+Read-only MacBook preflight confirmed AKs-MBPro.local, writable Applications, no existing
+DeckCraft Assistant Preview and18GiB free. Package/test data must remain bounded; no unrelated
+cleanup is authorized. Exact required fonts checkout37827 is clean and retained.
+
+Merged-source verification: `/private/tmp/deckcraft-latest-final-ci.log` passed all8 gates,
+including all23 WASM crates. Native source acceptance `/private/tmp/deckcraft-latest-source-model.log`
+passed with configured `gpt-6.1-terra`, signed helper0.1.6, exact visible title edit, Undo/Redo,
+save/reopen/render and unchanged prior dirty graph Arc/Undo. Receipt and inspected private
+PNG artifacts: `/private/tmp/deckcraft-latest-delivery/source-qa/artifacts/` (19.131s).
+No app install is claimed at this source checkpoint; the earlier Mini0.15.0 remains installed.

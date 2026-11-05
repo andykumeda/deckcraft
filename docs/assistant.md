@@ -3,6 +3,10 @@
 Mini installation (2026-11-04): `/Applications/DeckCraft Assistant Preview.app`, source
 `a3cf375e`, separate from the standard app. MacBook preview installation is deferred while offline.
 
+Latest official base0.15.1 has passed full source CI and live model acceptance; signed Preview
+packaging and both-Mac installation are in progress. The historical offline deferral above is
+superseded by the owner's renewed both-Mac authorization.
+
 The custom desktop host provides **View → Assistant**, a sparkle control at the far right of the
 ribbon. It opens the shared assistant inside DeckCraft. The helper's gear opens its existing
 provider, model and connection settings; the host adds no second provider interface. Browser
