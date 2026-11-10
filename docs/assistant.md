@@ -1,5 +1,7 @@
 # Embedded desktop assistant
 
+> **0.17 reconciliation in progress:** After the helper has observed a presentation change, new turns require saving work and restarting DeckCraft because delayed requests cannot identify their originating presentation. Assistant queued pointer/IME input and slideshow keys are temporarily unavailable because their selection is not bound until execution. Synchronous document commands and screenshots remain available. Full source CI passed; signed-package and installed-app verification remain pending.
+
 Normal-app rollout (2026-11-05): `/Applications/DeckCraft.app` now contains the assistant on
 both Macs, version0.15.1/native source86a35ba2. The Assistant sparkle toggle is now beside
 Light/Dark appearance in the top toolbar, including Home before opening any presentation. It uses normal DeckCraft preferences and the existing

@@ -133,3 +133,108 @@ fn live_mcp_catalog_and_create_edit_undo_save_reopen_render_preserve_prior_work(
     assert!(app.dialog.is_none(), "programmatic quit must not open a picker or dialog");
     std::fs::remove_dir_all(folder).unwrap();
 }
+
+#[test]
+fn assistant_refuses_unbound_queued_input_before_it_can_reach_a_changed_selection() {
+    let mut app = app();
+    let mut guard = Guard::new(&app);
+    let original = app.session.active().unwrap().doc.clone();
+    for (method, params) in [("ui.click", json!({"x":10,"y":10})), ("ui.ime", json!({"commit":"wrong"}))] {
+        let (request, reply) = control::ControlRequest::new(method, params);
+        dispatch(
+            &mut app,
+            &egui::Context::default(),
+            &mut guard,
+            Pending { request, cancel: Cancellation::new(), expires: Instant::now() + Duration::from_secs(30) },
+        )
+        .unwrap();
+        let result = reply.recv().unwrap();
+        assert_eq!(result["ok"], false);
+        assert!(result["error"].as_str().unwrap().contains("selection may change"));
+        assert_eq!(app.synthetic_queued_len(), 0);
+    }
+    assert!(std::sync::Arc::ptr_eq(&original, &app.session.active().unwrap().doc));
+}
+
+#[test]
+fn assistant_cannot_control_its_own_panel_through_generic_requests() {
+    let mut app = app();
+    let mut guard = Guard::new(&app);
+    for method in ["engine.execute", "ui.menu.invoke", "command"] {
+        for id in ["ui.assistant", "ui.assistant.send", "ui.assistant.stop", "ui.assistant.updateInstall"] {
+            for key in ["command", "id"] {
+                let (request, reply) = control::ControlRequest::new(method, json!({(key):id,"params":{"value":true,"text":"recursive"}}));
+                dispatch(
+                    &mut app,
+                    &egui::Context::default(),
+                    &mut guard,
+                    Pending { request, cancel: Cancellation::new(), expires: Instant::now() + Duration::from_secs(30) },
+                )
+                .unwrap();
+                let result = reply.recv().unwrap();
+                assert_eq!(result["ok"], false, "{method} {id}: {result}");
+                assert!(result["error"].as_str().unwrap().contains("cannot control its own"));
+            }
+        }
+    }
+    // External callers retain their existing controls; only the helper's private queue is filtered.
+    assert!(app.run("ui.assistant", json!({"value":true})).is_ok());
+}
+
+#[test]
+fn assistant_batch_cannot_bypass_self_control_guard() {
+    let mut app = app();
+    let mut guard = Guard::new(&app);
+    let target = guard.target();
+    let (sender, pending) = mpsc::channel();
+    let ctx = egui::Context::default();
+    let wake = ctx.clone();
+    let worker = std::thread::spawn(move || {
+        let cancel = Cancellation::new();
+        let mut host = McpHost::new(sender, cancel.clone(), wake, Duration::from_secs(30));
+        host.call(
+            &target,
+            &ToolCall {
+                id: "recursive-batch".into(),
+                name: "batch".into(),
+                arguments: json!({"commands":[{"command":"ui.assistant.stop","params":{}}]}),
+            },
+            &cancel,
+        )
+        .unwrap()
+    });
+    let request = pending.recv_timeout(Duration::from_secs(30)).unwrap();
+    dispatch(&mut app, &ctx, &mut guard, request).unwrap();
+    let result = worker.join().unwrap();
+    assert_eq!(result["isError"], true, "{result}");
+    assert!(result.to_string().contains("cannot control its own"));
+}
+
+#[test]
+fn assistant_call_app_cannot_use_id_to_control_its_panel() {
+    let mut app = app();
+    let mut guard = Guard::new(&app);
+    let target = guard.target();
+    let (sender, pending) = mpsc::channel();
+    let ctx = egui::Context::default();
+    let wake = ctx.clone();
+    let worker = std::thread::spawn(move || {
+        let cancel = Cancellation::new();
+        let mut host = McpHost::new(sender, cancel.clone(), wake, Duration::from_secs(30));
+        host.call(
+            &target,
+            &ToolCall {
+                id: "recursive-call-app".into(),
+                name: "call_app".into(),
+                arguments: json!({"method":"ui.menu.invoke","params":{"id":"ui.assistant.stop"}}),
+            },
+            &cancel,
+        )
+        .unwrap()
+    });
+    let request = pending.recv_timeout(Duration::from_secs(30)).unwrap();
+    dispatch(&mut app, &ctx, &mut guard, request).unwrap();
+    let result = worker.join().unwrap();
+    assert_eq!(result["isError"], true, "{result}");
+    assert!(result.to_string().contains("cannot control its own"));
+}

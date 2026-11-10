@@ -33,6 +33,8 @@ impl SlideApp {
     /// Desktop entry points call this once before startup update checks.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn enable_shared_assistant(&mut self) {
+        // The ordinary updater would replace this assistant-enabled build.
+        self.disable_update_checks();
         self.assistant.remote.enabled = true;
         self.assistant.enabled = true;
         self.assistant.widget.available = true;

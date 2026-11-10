@@ -145,6 +145,27 @@ pub(super) fn dispatch(app: &mut SlideApp, ctx: &egui::Context, guard: &mut Guar
         let _ = pending.request.reply.send(json!({"ok":false,"error":"assistant request expired or was stopped before execution"}));
         return Ok(());
     }
+    // The helper must not drive its own panel, turn lifecycle, or component updater through
+    // generic MCP commands. External control requests do not pass through this assistant host.
+    if matches!(pending.request.method.as_str(), "engine.execute" | "ui.menu.invoke" | "command")
+        && pending
+            .request
+            .params
+            .get("command")
+            .and_then(Value::as_str)
+            .or_else(|| pending.request.params.get("id").and_then(Value::as_str))
+            .is_some_and(|id| id == "ui.assistant" || id.starts_with("ui.assistant."))
+    {
+        let _ = pending.request.reply.send(json!({"ok":false,"error":"The assistant cannot control its own panel or service."}));
+        return Ok(());
+    }
+    // Queued UI input cannot yet retain the assistant turn's selection until consumption.
+    if matches!(pending.request.method.as_str(), "ui.ime" | "ui.move" | "ui.click" | "ui.drag")
+        || (pending.request.method == "ui.key" && app.show.as_ref().is_some_and(|show| !show.ended))
+    {
+        let _ = pending.request.reply.send(json!({"ok":false,"error":"Assistant visual input is unavailable because its selection may change before execution. Use document commands instead."}));
+        return Ok(());
+    }
     if let Err(error) = guard.check(app) {
         pending.cancel.cancel();
         let _ = pending.request.reply.send(json!({"ok":false,"error":error}));

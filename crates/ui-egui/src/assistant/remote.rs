@@ -26,6 +26,8 @@ pub(super) struct Remote {
     settings: Option<bool>,
     shown: bool,
     keyboard_visible: bool,
+    presentation_owner: Option<Option<u64>>,
+    presentation_changed: bool,
     language: String,
     generation: u64,
 }
@@ -62,7 +64,17 @@ pub(super) fn ensure_loaded(app: &mut SlideApp) {
     }
 }
 
+fn observe_presentation(app: &mut SlideApp) {
+    let current = app.session.active().map(|doc| doc.uid);
+    if let Some(owner) = app.assistant.remote.presentation_owner {
+        app.assistant.remote.presentation_changed |= owner != current;
+    } else {
+        app.assistant.remote.presentation_owner = Some(current);
+    }
+}
+
 pub(super) fn show(app: &mut SlideApp, ui: &mut egui::Ui, settings: bool) {
+    observe_presentation(app);
     ensure_loaded(app);
     app.assistant.remote.shown = true;
     let label = app.session.active().map(|doc| doc.title()).unwrap_or_else(|| "No presentation".into());
@@ -117,6 +129,10 @@ pub(super) fn action(app: &mut SlideApp, action: Action) -> Result<(), String> {
 }
 
 fn begin(app: &mut SlideApp, prompt: String, files: Vec<String>) -> Result<(), String> {
+    observe_presentation(app);
+    if app.assistant.remote.presentation_changed {
+        return Err("Save your work and restart DeckCraft before starting an assistant turn; the active presentation changed and a delayed request cannot be safely bound.".into());
+    }
     if app.assistant.remote.turn.is_some() || app.assistant.remote.dispatching {
         return Err("Finish or stop the current assistant turn first.".into());
     }
@@ -179,6 +195,10 @@ fn dispatch_pending(app: &mut SlideApp, ctx: &egui::Context, turn: &mut Turn) ->
 }
 
 pub(super) fn poll(app: &mut SlideApp, ctx: &egui::Context) {
+    if app.assistant.remote.controller.is_none() {
+        return;
+    }
+    observe_presentation(app);
     let Some(controller) = &mut app.assistant.remote.controller else { return };
     if app.assistant.open {
         controller.ensure_started(ctx);
@@ -356,4 +376,23 @@ pub(super) fn service_command(app: &mut SlideApp, name: &str) -> Result<serde_js
         _ => return Err("Unknown shared assistant service command".into()),
     }
     Ok(json!({"accepted":true}))
+}
+
+#[cfg(test)]
+mod admission_tests {
+    use super::*;
+    #[test]
+    fn a_delayed_turn_is_refused_after_a_presentation_switch_even_if_switched_back() {
+        let mut app = SlideApp::new(deckcraft_engine::Session::with_new(), crate::Services::default());
+        let original = app.session.active().unwrap().uid;
+        observe_presentation(&mut app);
+        assert!(!app.assistant.remote.presentation_changed);
+        app.run("file.new", json!({})).unwrap();
+        assert_ne!(app.session.active().unwrap().uid, original);
+        assert!(begin(&mut app, "Edit the presentation".into(), vec![]).unwrap_err().contains("restart DeckCraft"));
+        app.session.set_active(0);
+        assert_eq!(app.session.active().unwrap().uid, original);
+        assert!(begin(&mut app, "Edit the presentation".into(), vec![]).unwrap_err().contains("restart DeckCraft"));
+        assert!(app.assistant.remote.turn.is_none());
+    }
 }

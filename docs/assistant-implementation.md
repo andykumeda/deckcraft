@@ -369,3 +369,11 @@ permissions do not allow a source push; no new fork, upstream-main push, public 
 notarization was attempted. Physical VoiceOver/IME/clipboard and fresh model inference were not
 repeated. The unrelated dark-theme redraw limitation recorded earlier remains outside this
 change; no engine/parity fix is claimed.
+
+## DeckCraft 0.17 reconciliation — 2026-11-09
+
+| Workstream | State | Evidence and remaining work |
+| --- | --- | --- |
+| Assistant and updater | Verified | Enabling the assistant disables the ordinary updater even on direct native launches; both updater regressions passed against the pinned release inputs. |
+| Turn and input safety | Verified | Presentation changes prevent later helper turns until restart; queued pointer/IME input and slideshow keys fail closed, while synchronous document actions and screenshots remain. Assistant-origin commands cannot control the assistant panel or service through generic execution, batches or the `id` alias; external controls remain available. All 13 focused assistant tests passed, including alias and batch regressions. |
+| Merge and release | In progress | Merge conflicts are resolved and all eight full CI stages passed with the exact pinned font checkout and locked offline dependency resolution; wasm passed with two warnings. Logs: `/private/tmp/deckcraft-assistant-focused-20261109-retry.log` and `/private/tmp/deckcraft-v017-full-ci.log`. Signed packaging, native assistant acceptance and protected installation on each Mac remain pending; existing installations are unchanged. |
