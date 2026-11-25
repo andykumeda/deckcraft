@@ -40,5 +40,8 @@ cpal = "0.16"
 # our workspace forbids) behind a safe API. Pinned exactly: review the diff before bumping.
 fmv-macos-events = "=0.1.0"
 
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+arboard = { workspace = true, features = ["appkit-test-pasteboard"] }
+
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 winit = { version = "0.30", default-features = false, features = ["x11"] }

@@ -387,3 +387,22 @@ change; no engine/parity fix is claimed.
 | Mini | Deployed | The app was atomically swapped after a restored-and-verified rollback ZIP. The matching CLI was installed; only the existing MCP command path and PATH symlink changed, with prior settings and symlink target backed up. The exact configured CLI/7990 MCP route inspected synthetic data; installed assistant panel, helper 0.1.7 and light/dark captures passed with normal exit and unchanged profiles. Evidence: `/private/tmp/deckcraft-e035-configured-mini.log`. |
 | MacBook | Deployed | Transferred app/CLI bytes and signatures were independently verified. A new 0.17 CLI digest approval was created only for the verified binary; the existing wrapper and MCP arguments remain unchanged, and wrapper diagnosis passed before and after app cutover. The exact configured wrapper/7990 route and installed assistant/helper synthetic smoke passed; normal profiles remained unchanged. Evidence: `/private/tmp/deckcraft-e035-configured-book.log` on that host. |
 | Rollback and limits | Verified | Both prior-app ZIPs and CLI/config rollback records are retained under `~/Library/Application Support/Craft/retired-apps/2026-11-09-deckcraft-v017.noindex/`. Previous Mini bundle: `/Applications/.launcher-swap-yenrtw49/DeckCraft.app`; previous MacBook bundle: `/Applications/.launcher-swap-xohjznlm/DeckCraft.app`. No live inference was requested. After the helper observes a presentation change, save and restart before another assistant turn. Queued assistant pointer/IME input and slideshow keys remain disabled until selection-bound execution is implemented; synchronous document commands and bound screenshots remain available. |
+
+## DeckCraft 0.18.1 integration preparation
+
+The local Assistant branch is reconciled with official tag `v0.18.1`
+(`7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`). The upstream application and
+updater dependency pins remain separate from the existing Assistant fork.
+The document-window host, bridge protocol, standard bundle and updater
+opt-out packaging are unchanged by this reconciliation.
+
+Prepared source only. The workspace/package version and lockfile references
+were checked and the macOS packaging scripts passed shell syntax checks.
+Full offline Cargo resolution is blocked by the newly required upstream
+Craft library objects not yet cached locally. Run repository CI followed by
+standard bundle validation and the Assistant edit/Undo/Redo/save/reopen
+acceptance before updating either installed app. No bundle has been delivered.
+
+## Native qualification on a running desktop
+
+The macOS HTML/image round-trip test now uses two synthetic, uniquely named AppKit pasteboards. It exercises the same DeckCraft text and PNG handlers as the application without ever using or restoring the user's general clipboard. The pinned `arboard` 3.7.0 API addition is enabled only in macOS tests; the normal app still uses the standard clipboard constructor. See [`README.DECKCRAFT.md`](../third_party/arboard-3.7.0/README.DECKCRAFT.md) for the original package checksum and license terms. Run `cargo xtask ci` in the same macOS user session with normal AppKit and Metal access; a sandbox that cannot create a private pasteboard or a Metal adapter cannot qualify the native build and should not skip either test. This source change does not install or launch DeckCraft.
